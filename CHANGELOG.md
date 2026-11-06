@@ -1,0 +1,72 @@
+# Cambios
+
+## v3.3.0 — 2026-11-06
+
+- **Códigos de activación** (sin servidor): firmados con Ed25519; códigos de periodo por semestre
+  (6 meses desde la activación) y códigos ligados a un equipo. Un solo uso por equipo, activación
+  cifrada con DPAPI y duplicada en el registro, detección de reloj atrasado y validación en cada
+  inicio y antes de cada tarea. Ver `docs/LICENCIAS.md`.
+- Herramienta del desarrollador `tools/licencias.py` (la clave privada queda fuera del repositorio).
+- **Instalador de Windows** (Inno Setup): `build_installer.bat`, y generado también en GitHub Actions.
+- **Pruebas automáticas** sin conexión (`python -m pytest`), ejecutadas también en GitHub Actions.
+
+## v3.2.0 — 2026-11-06
+
+- **Diseñador de plantillas** («🎨 Diseñar plantilla alineada»): crea o rediseña una plantilla del sitio
+  con todos los elementos ubicados por línea base y simétricos (encabezado, título, «A:» + nombre sobre
+  su raya + cédula, párrafo con ancho fijo, lugar y fecha, dos bloques de firma, QR y código).
+  Cuatro estilos con las fuentes disponibles en Moodle y color de título a elección; fondo copiado de
+  una plantilla, del certificado del curso, desde un archivo o sin fondo.
+- **Variables nuevas:** `{{curso}}` (se propone el nombre del curso), `{{fecha_emision}}` (separada de
+  `{{fecha}}` del curso), `{{representante}}`, `{{cargo_representante}}`, `{{cargo_profesor}}`.
+- **Firmas manuscritas:** elementos «Imagen» `firma_profesor` / `firma_representante` con selector de
+  archivo, miniatura, quitado automático del fondo blanco y ajuste a la proporción del recuadro.
+- **Firma electrónica (.p12/.pfx):** firma PAdES de cada PDF en el equipo, hasta dos firmantes;
+  valida contraseña y vigencia antes de empezar. Las contraseñas no se guardan.
+- **Firma electrónica visible:** el sello (QR con los datos de la firma + «Firmado electrónicamente
+  por: NOMBRE» + fecha) reemplaza la imagen de la firma manuscrita en el recuadro de ese firmante;
+  quien no firma electrónicamente conserva su imagen.
+- Plantilla oficial del sitio: «Certificado oficial - Clave Empresarial».
+- **QR de verificación:** aviso si la plantilla no tiene QR o si la actividad no permite verificar.
+- Revisión de diseño más estricta: detecta textos que se pisan aunque el PDF los agrupe en un mismo
+  bloque, ignora las rayas bajo el nombre y calcula el espacio del nombre según sus vecinos (cédula,
+  «A:»). Al reducir la letra del nombre, se corrige su posición para que siga sobre la raya.
+
+## v3.1.0 — 2026-11-04
+
+- **Datos variables en las plantillas:** marcadores `{{ciudad}}`, `{{fecha}}`, `{{institucion}}`,
+  `{{duracion}}`, `{{profesor}}`, `{{modalidad}}`, sinónimos y variables propias, con filtros
+  (`mayus`, `minus`, `titulo`, `oracion`).
+- Formulario en la interfaz que se arma solo según las variables de la plantilla elegida, con
+  validación (obligatorios, largo, caracteres no permitidos, fechas imposibles, duración).
+- «Aplicar al curso y revisar diseño»: copia la plantilla al curso, coloca los datos, revisa el
+  PDF y reduce la letra o reparte en líneas lo necesario para que nada se salga ni se superponga.
+  También comprueba que quepa el nombre más largo del curso.
+- Aviso de marcadores mal escritos en la plantilla.
+- «Guardar el certificado del curso como plantilla»: convierte un diseño hecho dentro de un curso
+  en plantilla del sitio reutilizable.
+- Compatibilidad verificada con Moodle 4.0 (formularios de elementos y botón de guardar).
+- La revisión de diseño ignora la marca «Powered by TCPDF» y las líneas decorativas (`____`), y
+  detecta elementos que se pisan dentro del mismo renglón.
+- Los datos se guardan por curso; ciudad, institución, profesor y modalidad se proponen en los
+  cursos nuevos.
+- Cada PDF generado se revisa; los descuadrados quedan marcados y en la columna
+  `revision_diseno` del reporte.
+
+## v3.0.0 — 2026-10-21
+
+Primera versión con interfaz gráfica.
+
+- Interfaz de escritorio (CustomTkinter) con tema claro/oscuro.
+- Carga masiva de usuarios desde Excel/CSV/TXT, con validación de cédulas y matriculación.
+- Lista de plantillas del sitio, vista previa del PDF dentro de la app y aplicación de la
+  plantilla al certificado del curso.
+- Creación de la actividad de certificado desde la app.
+- Generación masiva con tres modos de descarga, cancelación y reporte CSV.
+- Credenciales guardadas en el Administrador de credenciales de Windows.
+- Ejecutable para Windows con PyInstaller y compilación automática en GitHub Actions.
+
+## v2 (script de consola)
+
+- `generador_certificados_v2_parte6..py`: descarga iniciando sesión con la cédula de cada
+  estudiante a partir de un archivo `cedula,Nombre Completo`.

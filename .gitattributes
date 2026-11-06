@@ -1,0 +1,4 @@
+# Ejecutables grandes: el .exe y el instalador superan los 100 MB que GitHub admite por archivo,
+# así que se guardan con Git LFS. Los .exe pequeños de .venv se suben de forma normal.
+dist/*.exe filter=lfs diff=lfs merge=lfs -text
+installer/Output/*.exe filter=lfs diff=lfs merge=lfs -text

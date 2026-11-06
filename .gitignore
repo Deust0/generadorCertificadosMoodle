@@ -1,0 +1,5 @@
+# Repositorio privado de desarrollo: se sube TODO (código, .venv, ejecutables, instalador,
+# documentos y datos de prueba). No se excluye ningún archivo a propósito.
+#
+# Los .exe pesan más de 100 MB (límite de GitHub por archivo), por eso se suben con Git LFS
+# (ver .gitattributes).
