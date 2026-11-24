@@ -16,8 +16,9 @@
 | Módulo | Qué hace |
 |---|---|
 | **Usuarios y matrícula** | Lee un Excel/CSV, valida cédulas (dígito verificador y 0 inicial perdido), crea las cuentas que falten y las matricula como estudiantes en el curso elegido. |
-| **Plantilla y datos** | Lista las plantillas del sitio y arma un formulario con sus datos variables (`{{curso}}`, `{{ciudad}}`, `{{fecha}}`, `{{fecha_emision}}`, `{{duracion}}`, `{{modalidad}}`, `{{profesor}}`, `{{representante}}`, sus cargos y los que usted defina). Los coloca en el certificado del curso, revisa el diseño y ajusta el tamaño de letra para que nada se salga ni se superponga. También puede crear la actividad de certificado. |
+| **Plantilla y datos** | Lista las plantillas del sitio y arma un formulario con sus datos variables (`{{curso}}`, `{{ciudad}}`, `{{fecha}}`, `{{fechas}}` (rango), `{{fecha_emision}}`, `{{duracion}}`, `{{modalidad}}`, `{{profesor}}`, `{{representante}}`, sus cargos y los que usted defina). Los coloca en el certificado del curso, revisa el diseño y ajusta el tamaño de letra para que nada se salga ni se superponga. También puede crear la actividad de certificado. |
 | **Generar certificados** | Descarga los PDFs de los estudiantes marcados, con barra de progreso y cancelación. Revisa el diseño de cada PDF, puede firmarlos electrónicamente con archivos .p12 (PAdES, una o dos firmas) y deja un reporte CSV con el resultado de cada uno. |
+| **5 plantillas de Clave Empresarial** | Presencial y virtual, de un día o con rango de fechas («del 11 al 15 de julio de 2026»), y una para cursos cortos con solo la firma del representante legal. «CI: cédula» bajo el nombre, representante a la izquierda e instructor a la derecha. |
 | **Diseñador de plantillas** | Crea en Moodle una plantilla con todo alineado al milímetro (encabezado, título, nombre sobre su línea, cédula, párrafo del curso, lugar y fecha, firmas de instructor y representante legal, QR y código de verificación), en 4 estilos (Clásico, Elegante, Moderno, Formal) y con el fondo que elija. |
 | **Firmas manuscritas** | Elementos «Imagen» llamados `firma_profesor` / `firma_representante`: la app quita el fondo blanco del escaneo, ajusta la imagen a su recuadro y la sube al aplicar. |
 | **Conexión** | Guarda la URL y las credenciales (las claves van al Administrador de credenciales de Windows) y prueba que todo esté bien configurado. |
@@ -54,6 +55,7 @@ Para generar el ejecutable y el instalador: `build_exe.bat` y `build_installer.b
 | Guía | Contenido |
 |---|---|
 | [docs/CONFIGURACION_MOODLE.md](docs/CONFIGURACION_MOODLE.md) | Configuración única en Moodle: servicios web, funciones, token y permisos. |
+| [docs/Guia_de_uso_Generador_Certificados.pdf](docs/Guia_de_uso_Generador_Certificados.pdf) (y `.docx`) | **Guía de uso ilustrada paso a paso** para el cliente (20 páginas, con capturas). |
 | [docs/MANUAL_DE_USO.md](docs/MANUAL_DE_USO.md) | Paso a paso para el usuario final: conexión, carga masiva, plantilla y generación. |
 | [docs/PLANTILLAS_VARIABLES.md](docs/PLANTILLAS_VARIABLES.md) | Cómo poner datos variables en una plantilla, filtros y cómo funciona el ajuste automático. |
 | [docs/FIRMA_ELECTRONICA.md](docs/FIRMA_ELECTRONICA.md) | Firma electrónica .p12 de los PDF y sello visible en el recuadro de firma. |

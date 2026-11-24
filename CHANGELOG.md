@@ -1,5 +1,23 @@
 # Cambios
 
+## v3.4.0 — 2026-11-23
+
+Mejoras pedidas por el cliente:
+
+- **5 plantillas** creadas en Moodle (fondo oficial): Presencial un día, Presencial rango de fechas,
+  Virtual un día, Virtual rango de fechas y Curso corto con solo la firma del representante legal.
+  También como **Modelo** en el diseñador. Párrafos sin huecos, terminando en «bajo el enfoque de
+  educación continua».
+- Variable **`{{fechas}}`** (desde – hasta) redactada sin repetir mes ni año: «del 11 al 15 de julio
+  de 2026»; si ambas fechas coinciden, «el 11 de julio de 2026».
+- **«CI: cédula» debajo del nombre**, centrado y con la misma letra y tamaño que el nombre.
+- Firmas invertidas: **representante legal a la izquierda**, instructor a la derecha.
+- «Ciudad, fecha de emisión» con el mismo formato en todas las plantillas.
+- Modalidad **«Virtual»** en lugar de «Remota».
+- **Nombres con mayúscula inicial** («María José de los Ángeles»): al importar, al matricular
+  (cuentas existentes) y con el botón **Aa Corregir mayúsculas de los nombres** del curso.
+- La firma electrónica de un solo firmante (representante legal) es suficiente; la segunda es opcional.
+
 ## v3.3.0 — 2026-11-06
 
 - **Códigos de activación** (sin servidor): firmados con Ed25519; códigos de periodo por semestre

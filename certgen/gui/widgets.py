@@ -175,7 +175,10 @@ class PdfPreview(ctk.CTkFrame):
         size = (max(int(img.width * scale), 1), max(int(img.height * scale), 1))
         self._image = ImageTk.PhotoImage(img.resize(size, Image.LANCZOS), master=self.canvas)
         self.canvas.configure(image=self._image, text="")
-        self.info.configure(text=f"{self._title}   ·   página {self._page + 1} de {len(self._pages)}")
+        # El título se acorta para que no se monte sobre los botones de la barra
+        room = max(20, (self.winfo_width() - 330) // 7)
+        title = self._title if len(self._title) <= room else self._title[:room - 1].rstrip() + "…"
+        self.info.configure(text=f"{title}   ·   página {self._page + 1} de {len(self._pages)}")
 
     def open_external(self) -> None:
         if not self._pdf:

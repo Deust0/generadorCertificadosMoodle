@@ -12,8 +12,9 @@ import customtkinter as ctk
 from PIL import ImageTk
 
 from ..services.signature_image import SignatureError, prepare_signature, thumbnail
-from ..services.variables import (DATE_FORMATS, DURATION_UNITS, KIND_CHOICE, KIND_DATE, KIND_DURATION, KIND_IMAGE,
-                                  VarSpec, clean_value, format_date, format_duration, validate_value)
+from ..services.variables import (DATE_FORMATS, DURATION_UNITS, KIND_CHOICE, KIND_DATE, KIND_DATE_RANGE,
+                                  KIND_DURATION, KIND_IMAGE, VarSpec, clean_value, format_date,
+                                  format_date_range, format_duration, validate_value)
 from .widgets import PAD
 
 ERROR_BORDER = "#C62828"
@@ -104,7 +105,8 @@ class VariablesForm(ctk.CTkFrame):
                                  wraplength=320, font=("Segoe UI", 11))
             error.grid(row=2, column=0, sticky="ew")
             builder = {KIND_DATE: self._date, KIND_DURATION: self._duration,
-                       KIND_CHOICE: self._choice, KIND_IMAGE: self._image}.get(spec.kind, self._text)
+                       KIND_CHOICE: self._choice, KIND_IMAGE: self._image,
+                       KIND_DATE_RANGE: self._date_range}.get(spec.kind, self._text)
             widgets, getter, setter = builder(body, spec)
             field = _Field(spec, frame, widgets, getter, setter, error)
             initial = inputs.get(spec.key) or (defaults or {}).get(spec.key) or spec.default
@@ -206,6 +208,62 @@ class VariablesForm(ctk.CTkFrame):
                 show(path if path and Path(path).is_file() else "")
         return [], get, set_value
 
+    def _day_picker(self, parent, row: int, label: str):
+        """Día / mes / año en una fila. Devuelve (widgets, get, set)."""
+        today = date.today()
+        ctk.CTkLabel(parent, text=label, width=48, anchor="w").grid(row=row, column=0, sticky="w")
+        day = ctk.CTkOptionMenu(parent, values=[str(d) for d in range(1, 32)], width=60, command=self._changed)
+        month = ctk.CTkOptionMenu(parent, values=MONTH_NAMES, width=120, command=self._changed)
+        year = ctk.CTkOptionMenu(parent, values=[str(y) for y in range(today.year - 5, today.year + 3)], width=80,
+                                 command=self._changed)
+        day.grid(row=row, column=1, pady=2)
+        month.grid(row=row, column=2, padx=4, pady=2)
+        year.grid(row=row, column=3, pady=2)
+
+        def get() -> date:
+            y, m, d = int(year.get()), MONTH_NAMES.index(month.get()) + 1, int(day.get())
+            if d > calendar.monthrange(y, m)[1]:
+                raise ValueError(f"{MONTH_NAMES[m - 1]} de {y} no tiene {d} días.")
+            return date(y, m, d)
+
+        def set_value(d: date):
+            if str(d.year) not in year.cget("values"):
+                year.configure(values=sorted(set(year.cget("values")) | {str(d.year)}))
+            day.set(str(d.day))
+            month.set(MONTH_NAMES[d.month - 1])
+            year.set(str(d.year))
+
+        set_value(today)
+        return [day, month, year], get, set_value
+
+    def _date_range(self, body, spec: VarSpec):
+        """Desde – hasta. Si ambas fechas son iguales se escribe «el 11 de julio de 2026»."""
+        _, get_from, set_from = self._day_picker(body, 0, "Desde")
+        _, get_to, set_to = self._day_picker(body, 1, "Hasta")
+        hint = ctk.CTkLabel(body, text="", anchor="w", text_color=("gray35", "gray70"), font=("Segoe UI", 11))
+        hint.grid(row=2, column=0, columnspan=4, sticky="w")
+
+        def get():
+            return {"desde": get_from(), "hasta": get_to()}
+
+        def set_value(v):
+            if isinstance(v, dict) and v.get("desde") and v.get("hasta"):
+                set_from(date.fromisoformat(v["desde"]))
+                set_to(date.fromisoformat(v["hasta"]))
+                self._changed()
+
+        def preview(*_):
+            try:
+                hint.configure(text="Se escribirá: «" + format_date_range(get_from(), get_to()) + "»")
+            except ValueError as e:
+                hint.configure(text=str(e))
+
+        for widget in body.grid_slaves():
+            if isinstance(widget, ctk.CTkOptionMenu):
+                widget.configure(command=lambda *_: (preview(), self._changed()))
+        preview()
+        return [], get, set_value
+
     def _date(self, body, spec: VarSpec):
         today = date.today()
         day = ctk.CTkOptionMenu(body, values=[str(d) for d in range(1, 32)], width=60, command=self._changed)
@@ -252,7 +310,13 @@ class VariablesForm(ctk.CTkFrame):
         values, inputs, errors = {}, {}, []
         self.images: dict[str, tuple[str, bool]] = {}
         for key, field in self.fields.items():
-            raw = field.getter()
+            try:
+                raw = field.getter()
+            except ValueError as e:       # fecha imposible en un selector de rango
+                message = f"«{field.spec.label}»: {e}"
+                field.mark(message)
+                errors.append(message)
+                continue
             message = None
             if field.spec.kind == KIND_IMAGE:
                 inputs[key] = raw
@@ -267,7 +331,11 @@ class VariablesForm(ctk.CTkFrame):
                     errors.append(message)
                 continue
             try:
-                if field.spec.kind == KIND_DATE:
+                if field.spec.kind == KIND_DATE_RANGE:
+                    period = raw    # puede lanzar ValueError con fechas imposibles
+                    value = format_date_range(period["desde"], period["hasta"])
+                    inputs[key] = {"desde": period["desde"].isoformat(), "hasta": period["hasta"].isoformat()}
+                elif field.spec.kind == KIND_DATE:
                     y, m, d = int(raw["anio"]), int(raw["mes"]), int(raw["dia"])
                     if d > calendar.monthrange(y, m)[1]:
                         raise ValueError(f"{MONTH_NAMES[m - 1]} de {y} no tiene {d} días.")

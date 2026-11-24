@@ -1,5 +1,7 @@
 # Manual de uso
 
+> Versión ilustrada paso a paso: [Guia_de_uso_Generador_Certificados.pdf](Guia_de_uso_Generador_Certificados.pdf).
+
 ## 1. Primera vez: conexión
 
 1. Abra **GeneradorCertificados.exe**.
@@ -37,18 +39,33 @@ Con **Recordar token y contraseña** marcado, la próxima vez la app abre direct
 Los usuarios que ya existen no se duplican: solo se matriculan. Marque *Restablecer también la
 contraseña…* si luego descargará sus certificados iniciando sesión como ellos.
 
+Los nombres se guardan con **mayúscula inicial** («María José de los Ángeles»), que es como saldrán
+en el certificado. Con *Escribir los nombres con mayúscula inicial también en las cuentas que ya
+existían* (marcada por defecto) se corrigen también las cuentas antiguas escritas EN MAYÚSCULAS.
+
 ## 3. Plantilla y datos del certificado
 
 1. Vaya a **📄 Generar certificados** y elija el **curso**.
 2. En **Certificado** elija la actividad. Si el curso no tiene, pulse
    **＋ Crear actividad de certificado**.
 3. En la pestaña **1 · Plantilla y datos**:
-   - **① Plantilla:** seleccione una. **👁 Ver plantilla original** muestra el diseño sin datos.
+   - **① Plantilla:** seleccione la que corresponda al curso:
+
+     | Plantilla | Cuándo |
+     |---|---|
+     | Certificado Presencial - Un día | Presencial, una sola fecha |
+     | Certificado Presencial - Rango de fechas | Presencial, varios días |
+     | Certificado Virtual - Un día | Virtual, una sola fecha |
+     | Certificado Virtual - Rango de fechas | Virtual, varios días |
+     | Certificado Curso corto - Representante legal | Cursos de pocas horas, solo la firma del representante |
+
+     **👁 Ver plantilla original** muestra el diseño sin datos.
      **🎨 Diseñar plantilla alineada** crea (o rediseña) una plantilla con todo alineado, en el
-     estilo que elija, con firmas y QR.
+     estilo que elija, con firmas y QR (menú **Modelo** con las 5 plantillas anteriores).
    - **② Datos del certificado:** aparecen los campos que usa esa plantilla (ciudad, fecha,
      institución, duración, profesor, modalidad, representante u otros). El nombre del curso se
-     propone solo. En las **firmas**, pulse *Elegir imagen…* y seleccione el escaneo de la firma:
+     propone solo. En las plantillas de rango, **Fechas del curso** pide *Desde* y *Hasta* y muestra
+     cómo quedará el texto («del 11 al 15 de julio de 2026»). En las **firmas**, pulse *Elegir imagen…* y seleccione el escaneo de la firma:
      la app le quita el fondo blanco. Los campos con un problema se marcan en rojo con el motivo.
    - **③ Aplicar al curso y revisar diseño:** coloca los datos en el certificado del curso,
      revisa que nada se salga ni se superponga, ajusta el tamaño de letra si hace falta y
@@ -67,10 +84,11 @@ Para crear plantillas con datos variables, vea [PLANTILLAS_VARIABLES.md](PLANTIL
 
 1. Pestaña **2 · Generar certificados**.
 2. Marque o desmarque estudiantes (clic en la casilla ☑, o *Marcar todos / Desmarcar todos*).
-   Puede buscar por nombre o cédula.
+   Puede buscar por nombre o cédula. Si hay nombres EN MAYÚSCULAS, pulse **Aa Corregir mayúsculas de
+   los nombres** antes de generar.
 3. Elija el **Modo de descarga** (se recomienda *Automático*).
-4. (Opcional) Marque **🔏 Firmar electrónicamente los PDF**, elija el archivo .p12 de cada
-   firmante y escriba su contraseña. Vea [FIRMA_ELECTRONICA.md](FIRMA_ELECTRONICA.md).
+4. (Opcional) Marque **🔏 Firmar electrónicamente los PDF**, elija el archivo .p12 del
+   representante legal (es suficiente; el instructor es opcional) y escriba su contraseña. Vea [FIRMA_ELECTRONICA.md](FIRMA_ELECTRONICA.md).
 5. Pulse **Generar certificados (N)**.
 
 La columna **Estado** muestra el resultado de cada estudiante. Al terminar:

@@ -16,6 +16,8 @@ from ...moodle import Template
 from ...services import course_store, esign, layout
 from ...services.certificate_setup import apply_certificate, scan_template, signature_slots
 from ...services.designer import build_template
+from ...services.enrolment import fix_course_name_case, users_needing_fix
+from ...services.names import proper_name
 from ...services.certificates import (MODE_ADMIN, MODE_AUTO, MODE_STUDENT, GenerationOptions,
                                       Student, generate_certificates, students_from_enrolled)
 from ..designer_dialog import DesignerDialog
@@ -564,6 +566,9 @@ class CertificatesView(ctk.CTkFrame):
                       command=lambda: self._check_all(False)).pack(side="left", padx=6)
         self.count_label = ctk.CTkLabel(bar, text="")
         self.count_label.pack(side="left", padx=10)
+        ctk.CTkButton(bar, text="Aa  Corregir mayúsculas de los nombres", width=10, fg_color="transparent",
+                      border_width=1, text_color=("gray10", "gray90"), command=self._fix_name_case
+                      ).pack(side="left", padx=6)
         self.search = ctk.CTkEntry(bar, placeholder_text="Buscar por nombre o cédula…", width=260)
         self.search.pack(side="right")
         self.search.bind("<KeyRelease>", lambda e: self._fill_students())
@@ -724,6 +729,42 @@ class CertificatesView(ctk.CTkFrame):
             elif signer.slot:
                 log(f"⚠ El certificado no tiene el elemento «{signer.slot}»: la firma de {signer.label()} "
                     "será invisible (solo en el panel de firmas del lector PDF).")
+
+    def _fix_name_case(self) -> None:
+        """Moodle imprime el nombre tal como está guardado: aquí se pasa «MARÍA PÉREZ» a «María Pérez»."""
+        if not self.course or not self.app.require_license():
+            return
+        course, ws = self.course, self.app.ctx.ws()
+
+        def find():
+            users = ws.get_enrolled_users(course["id"])
+            ids = {s.id for s in self.students}
+            return [u for u in users_needing_fix(users) if u["id"] in ids]
+
+        def found(users):
+            if not users:
+                messagebox.showinfo("Nombres", "Todos los nombres de los estudiantes ya tienen mayúscula inicial.")
+                return
+            sample = "\n".join(f"   {u['firstname']} {u['lastname']}  →  {proper_name(u['firstname'])} "
+                                f"{proper_name(u['lastname'])}" for u in users[:6])
+            more = f"\n   … y {len(users) - 6} más" if len(users) > 6 else ""
+            if not messagebox.askyesno("Corregir nombres",
+                                       f"Se corregirán {len(users)} nombres en Moodle:\n\n{sample}{more}\n\n"
+                                       "Solo cambian mayúsculas y minúsculas, no las letras. ¿Continuar?"):
+                return
+            log = lambda m: self.app.ui(self.gen_log.write, m)
+            ids = {u["id"] for u in users}
+
+            def fix():
+                return fix_course_name_case(ws, course["id"], log, only_ids=ids)
+
+            def done(count):
+                self.gen_log.write(f"✔ {count} nombres corregidos.")
+                self._course_changed(course)   # recargar la lista con los nombres nuevos
+
+            self.app.run_task(fix, done)
+
+        self.app.run_task(find, found)
 
     def _mode_changed(self, label: str) -> None:
         mode = MODES[label]

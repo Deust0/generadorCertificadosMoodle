@@ -27,6 +27,7 @@ KIND_DATE = "date"
 KIND_DURATION = "duration"
 KIND_CHOICE = "choice"
 KIND_IMAGE = "image"      # imagen de firma (elemento «Imagen» llamado firma_…)
+KIND_DATE_RANGE = "daterange"   # desde – hasta: «del 11 al 15 de julio de 2026»
 
 
 @dataclass(frozen=True)
@@ -44,10 +45,11 @@ STANDARD: dict[str, VarSpec] = {s.key: s for s in (
     VarSpec("curso", "Nombre del curso", hint="Se propone el nombre del curso en Moodle", max_length=250),
     VarSpec("ciudad", "Ciudad", hint="Ej.: Quito"),
     VarSpec("fecha", "Fecha del curso", KIND_DATE),
+    VarSpec("fechas", "Fechas del curso (desde – hasta)", KIND_DATE_RANGE),
     VarSpec("fecha_emision", "Fecha de emisión", KIND_DATE),
     VarSpec("institucion", "Institución", hint="Ej.: Clave Empresarial", max_length=200),
     VarSpec("duracion", "Duración", KIND_DURATION),
-    VarSpec("modalidad", "Modalidad", KIND_CHOICE, choices=("Presencial", "Remota", "Híbrida")),
+    VarSpec("modalidad", "Modalidad", KIND_CHOICE, choices=("Presencial", "Virtual", "Híbrida")),
     VarSpec("profesor", "Profesor / instructor", hint="Ej.: Ing. María Pérez", max_length=120),
     VarSpec("cargo_profesor", "Cargo del instructor", max_length=80, default="Instructor"),
     VarSpec("representante", "Representante legal", hint="Ej.: Raúl Flores Vega", max_length=120),
@@ -59,6 +61,7 @@ STANDARD: dict[str, VarSpec] = {s.key: s for s in (
 ALIASES = {
     "city": "ciudad", "lugar_emision": "ciudad",
     "date": "fecha", "fecha_curso": "fecha", "fecha_del_curso": "fecha",
+    "rango_fechas": "fechas", "rango_de_fechas": "fechas", "periodo": "fechas", "fechas_curso": "fechas",
     "fecha_de_emision": "fecha_emision", "emision": "fecha_emision", "fecha_certificado": "fecha_emision",
     "course": "curso", "coursename": "curso", "nombre_curso": "curso", "nombre_del_curso": "curso",
     "institution": "institucion", "empresa": "institucion", "organizacion": "institucion",
@@ -203,6 +206,24 @@ def validate_value(spec: VarSpec, value: str) -> str | None:
 
 def format_date(d: date, fmt: str) -> str:
     return DATE_FORMATS.get(fmt, DATE_FORMATS["4 de noviembre de 2026"])(d)
+
+
+def format_date_range(start: date, end: date) -> str:
+    """
+    Rango de fechas redactado sin repetir mes ni año:
+    el 11 de julio de 2026 · del 11 al 15 de julio de 2026 · del 28 de julio al 2 de agosto de 2026 ·
+    del 28 de diciembre de 2026 al 2 de enero de 2027.
+    """
+    if end < start:
+        raise ValueError("La fecha final es anterior a la fecha inicial.")
+    month = lambda d: MONTHS[d.month - 1]
+    if start == end:
+        return f"el {start.day} de {month(start)} de {start.year}"
+    if (start.year, start.month) == (end.year, end.month):
+        return f"del {start.day} al {end.day} de {month(end)} de {end.year}"
+    if start.year == end.year:
+        return f"del {start.day} de {month(start)} al {end.day} de {month(end)} de {end.year}"
+    return f"del {start.day} de {month(start)} de {start.year} al {end.day} de {month(end)} de {end.year}"
 
 
 def format_duration(amount: str, unit: str) -> str:

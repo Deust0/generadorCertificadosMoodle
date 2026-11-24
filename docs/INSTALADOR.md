@@ -6,7 +6,7 @@ Windows: acceso en el menú Inicio, acceso directo opcional en el escritorio, de
 
 ## Para el cliente: instalar
 
-1. Ejecute `GeneradorCertificados-Setup-3.3.0.exe`.
+1. Ejecute `GeneradorCertificados-Setup-3.4.0.exe`.
 2. Si Windows muestra **«Windows protegió su PC»** (SmartScreen), pulse **Más información ›
    Ejecutar de todas formas**. Aparece porque el instalador no está firmado con un certificado de
    firma de código (ver más abajo).

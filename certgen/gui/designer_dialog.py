@@ -8,8 +8,8 @@ from tkinter import filedialog, messagebox
 import customtkinter as ctk
 
 from ..moodle import Template
-from ..services.designer import (BACKGROUND_COURSE, BACKGROUND_FILE, BACKGROUND_NONE, DEFAULT_PARAGRAPH, STYLES,
-                                 TITLE_COLORS, DesignOptions, check_options)
+from ..services.designer import (BACKGROUND_COURSE, BACKGROUND_FILE, BACKGROUND_NONE, DEFAULT_PARAGRAPH, PRESETS,
+                                 STYLES, TITLE_COLORS, DesignOptions, check_options)
 from .widgets import PAD
 
 PARAGRAPH_HELP = ("Use {{curso}}, {{duracion}}, {{ciudad}}, {{fecha}}, {{modalidad|minus}}… y <b>texto</b> "
@@ -40,6 +40,14 @@ class DesignerDialog(ctk.CTkToplevel):
         def label(text, r, top=8):
             ctk.CTkLabel(body, text=text, anchor="w", font=("Segoe UI", 12, "bold")).grid(
                 row=r, column=0, sticky="nw", pady=(top, 0), padx=(0, 10))
+
+        # Modelo: rellena párrafo, firmas y nombre según las plantillas acordadas con el cliente
+        label("Modelo", row)
+        self.preset = ctk.CTkOptionMenu(body, values=["Personalizado"] + list(PRESETS), width=330,
+                                        command=self._preset_changed)
+        self.preset.set("Personalizado")
+        self.preset.grid(row=row, column=1, sticky="w", pady=(8, 0))
+        row += 1
 
         # Dónde
         label("Dónde", row)
@@ -116,9 +124,9 @@ class DesignerDialog(ctk.CTkToplevel):
         checks = ctk.CTkFrame(body, fg_color="transparent")
         checks.grid(row=row, column=1, sticky="w", pady=(8, 0))
         self.chk = {}
-        for key, text in (("id", "Cédula del estudiante junto al nombre"),
-                          ("instructor", "Firma del instructor ({{profesor}})"),
-                          ("representative", "Firma del representante legal ({{representante}})"),
+        for key, text in (("id", "«CI: cédula» debajo del nombre (mismo tamaño)"),
+                          ("representative", "Firma del representante legal, a la izquierda ({{representante}})"),
+                          ("instructor", "Firma del instructor, a la derecha ({{profesor}})"),
                           ("qr", "Código QR de verificación (único por certificado)"),
                           ("code", "Código de verificación bajo el QR")):
             box = ctk.CTkCheckBox(checks, text=text)
@@ -136,6 +144,23 @@ class DesignerDialog(ctk.CTkToplevel):
         self.after(100, self.focus)
 
     # ─── Eventos ──────────────────────────────────────────────────────────────
+    def _preset_changed(self, value) -> None:
+        if value not in PRESETS:
+            return
+        name, values = PRESETS[value]
+        defaults = DesignOptions(**values)
+        if str(self.name.cget("state")) == "normal":
+            self.name.delete(0, "end")
+            self.name.insert(0, name)
+        self.paragraph.delete("1.0", "end")
+        self.paragraph.insert("1.0", defaults.paragraph)
+        self.place.delete(0, "end")
+        self.place.insert(0, defaults.place_date)
+        for key, flag in (("id", defaults.include_id), ("instructor", defaults.include_instructor),
+                          ("representative", defaults.include_representative), ("qr", defaults.include_qr),
+                          ("code", defaults.include_code)):
+            (self.chk[key].select if flag else self.chk[key].deselect)()
+
     def _style_key(self) -> str:
         return next(k for k, s in STYLES.items() if s.name == self.style.get())
 

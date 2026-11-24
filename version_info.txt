@@ -1,8 +1,8 @@
 # Metadatos que Windows muestra en Propiedades > Detalles del .exe
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(3, 3, 0, 0),
-    prodvers=(3, 3, 0, 0),
+    filevers=(3, 4, 0, 0),
+    prodvers=(3, 4, 0, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -14,11 +14,11 @@ VSVersionInfo(
     StringFileInfo([
       StringTable('0C0A04B0', [
         StringStruct('FileDescription', 'Generador de Certificados Moodle'),
-        StringStruct('FileVersion', '3.3.0'),
+        StringStruct('FileVersion', '3.4.0'),
         StringStruct('InternalName', 'GeneradorCertificados'),
         StringStruct('OriginalFilename', 'GeneradorCertificados.exe'),
         StringStruct('ProductName', 'Generador de Certificados Moodle'),
-        StringStruct('ProductVersion', '3.3.0')
+        StringStruct('ProductVersion', '3.4.0')
       ])
     ]),
     VarFileInfo([VarStruct('Translation', [0x0C0A, 1200])])

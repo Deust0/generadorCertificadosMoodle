@@ -46,3 +46,20 @@ def test_fechas_y_duracion():
     assert v.format_duration("40", "horas") == "40 horas"
     with pytest.raises(ValueError):
         v.format_duration("0", "horas")
+
+
+def test_rango_de_fechas_sin_huecos():
+    assert v.format_date_range(date(2026, 7, 11), date(2026, 7, 11)) == "el 11 de julio de 2026"
+    assert v.format_date_range(date(2026, 7, 11), date(2026, 7, 15)) == "del 11 al 15 de julio de 2026"
+    assert v.format_date_range(date(2026, 7, 28), date(2026, 8, 2)) == "del 28 de julio al 2 de agosto de 2026"
+    assert v.format_date_range(date(2026, 12, 28), date(2027, 1, 2)) ==         "del 28 de diciembre de 2026 al 2 de enero de 2027"
+    with pytest.raises(ValueError):
+        v.format_date_range(date(2026, 7, 15), date(2026, 7, 11))
+    assert "Virtual" in v.STANDARD["modalidad"].choices and "Remota" not in v.STANDARD["modalidad"].choices
+
+
+def test_nombres_con_mayuscula_inicial():
+    from certgen.services.names import needs_fix, proper_name
+    assert proper_name("MARÍA JOSÉ DE LOS ÁNGELES PÉREZ-LÓPEZ") == "María José de los Ángeles Pérez-López"
+    assert proper_name("DEL VALLE ORTIZ") == "Del Valle Ortiz"
+    assert needs_fix("MARÍA PÉREZ") and not needs_fix("María Pérez")

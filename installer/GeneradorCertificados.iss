@@ -4,7 +4,7 @@
 
 #define MyAppName "Generador de Certificados Moodle"
 #ifndef MyAppVersion
-  #define MyAppVersion "3.3.0"
+  #define MyAppVersion "3.4.0"
 #endif
 #define MyAppPublisher "Clave Empresarial"
 #define MyAppExeName "GeneradorCertificados.exe"
@@ -51,10 +51,12 @@ Source: "..\docs\PLANTILLAS_VARIABLES.md"; DestDir: "{app}\docs"; Flags: ignorev
 Source: "..\docs\FIRMA_ELECTRONICA.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\docs\CONFIGURACION_MOODLE.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\docs\LICENCIAS.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\Guia_de_uso_Generador_Certificados.pdf"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\CHANGELOG.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{group}\Guía de uso (PDF)"; Filename: "{app}\docs\Guia_de_uso_Generador_Certificados.pdf"
 Name: "{group}\Manual de uso"; Filename: "{app}\docs\MANUAL_DE_USO.md"
 Name: "{group}\Desinstalar {#MyAppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon

@@ -8,6 +8,7 @@ from typing import Callable
 
 from ..moodle import MoodleError, MoodleWS
 from .importer import Participant
+from .names import needs_fix, proper_name
 
 PASSWORD_CEDULA = "cedula"
 PASSWORD_FIXED = "fixed"
@@ -20,6 +21,7 @@ class EnrolmentOptions:
     password_mode: str = PASSWORD_CEDULA
     fixed_password: str = ""
     reset_existing_passwords: bool = False
+    fix_name_case: bool = True        # «MARÍA PÉREZ» → «María Pérez» en las cuentas que ya existían
     email_domain: str = "sincorreo.invalid"
 
 
@@ -35,6 +37,36 @@ def _password_for(p: Participant, opts: EnrolmentOptions) -> str:
     if p.password:
         return p.password
     return opts.fixed_password if opts.password_mode == PASSWORD_FIXED else p.cedula
+
+
+def _fix_case(ws: MoodleWS, user: dict, log: Callable[[str], None]) -> bool:
+    """Escribe con mayúscula inicial el nombre y apellido de una cuenta (no cambia las letras)."""
+    first, last = user.get("firstname", ""), user.get("lastname", "")
+    if not (needs_fix(first) or needs_fix(last)):
+        return False
+    try:
+        ws.update_users([{"id": user["id"], "firstname": proper_name(first), "lastname": proper_name(last)}])
+        log(f"  Aa {first} {last} → {proper_name(first)} {proper_name(last)}")
+        return True
+    except MoodleError as e:
+        log(f"  ⚠ No se pudo corregir el nombre de {user.get('username', user['id'])}: {e}")
+        return False
+
+
+def fix_course_name_case(ws: MoodleWS, course_id: int, log: Callable[[str], None],
+                         only_ids: set[int] | None = None) -> int:
+    """Corrige las mayúsculas de los nombres de los estudiantes de un curso. Devuelve cuántos cambió."""
+    changed = 0
+    for user in ws.get_enrolled_users(course_id):
+        if only_ids is not None and user.get("id") not in only_ids:
+            continue
+        if _fix_case(ws, user, log):
+            changed += 1
+    return changed
+
+
+def users_needing_fix(users: list[dict]) -> list[dict]:
+    return [u for u in users if needs_fix(u.get("firstname", "")) or needs_fix(u.get("lastname", ""))]
 
 
 def enrol_participants(ws: MoodleWS, participants: list[Participant], opts: EnrolmentOptions,
@@ -81,10 +113,12 @@ def enrol_participants(ws: MoodleWS, participants: list[Participant], opts: Enro
             log(f"  ✖ {p.fullname} ({p.cedula}): {e}")
         progress(0.1 + 0.6 * i / max(len(to_create), 1))
 
-    # 2. Restablecer contraseña de existentes (opcional)
+    # 2. Restablecer contraseña de existentes (opcional) y corregir mayúsculas de sus nombres
     for p in valid:
         if p.cedula in existing:
             result.existing.append(p.cedula)
+            if opts.fix_name_case:
+                _fix_case(ws, existing[p.cedula], log)
             if opts.reset_existing_passwords:
                 try:
                     ws.update_users([{"id": existing[p.cedula]["id"],

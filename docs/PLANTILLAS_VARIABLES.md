@@ -15,7 +15,8 @@ En **① Plantilla**, pulse **🎨 Diseñar plantilla alineada (estilos, firmas 
 | Color del título | El del estilo o gris, azul marino, rojo, dorado, verde, negro. |
 | Fondo | El de la plantilla seleccionada, el del certificado del curso, una imagen (A4 horizontal, PNG/JPG) o ninguno. |
 | Textos | Encabezado, título, texto antes del nombre («A:»), párrafo (con `{{…}}` y `<b>negrita</b>`), lugar y fecha. |
-| Incluir | Cédula junto al nombre, firma del instructor, firma del representante legal, QR y código de verificación. |
+| Modelo | Uno de los 5 modelos acordados (ver abajo) o *Personalizado*. |
+| Incluir | «CI: cédula» debajo del nombre, firma del representante legal (izquierda), firma del instructor (derecha), QR y código de verificación. |
 
 La plantilla queda así (A4 horizontal, márgenes de 30 mm):
 
@@ -24,7 +25,7 @@ La plantilla queda así (A4 horizontal, márgenes de 30 mm):
               CERTIFICADO DE CAPACITACIÓN
 A: ________ Nombre del estudiante ________ 1709501017
 Por haber aprobado el curso presencial: "CURSO…" de 8 horas de duración, realizado
-en la ciudad de Cuenca el 11 de julio de 2026, bajo el enfoque de capacitación continua.
+en la ciudad de Cuenca el 11 de julio de 2026, bajo el enfoque de educación continua.
 Cuenca, 13 de julio de 2026
 [QR]          [firma]                      [firma]
 código     ____________                ____________
@@ -39,6 +40,27 @@ aplicar y baja el texto para que siga apoyado en la raya.
 > Fuentes: Moodle solo puede usar las fuentes instaladas en el servidor (Helvetica, Times, Free Sans,
 > Free Serif, Courier y sus variantes). Los estilos combinan esas fuentes con tamaños y colores.
 > Para fuentes decorativas (caligráficas, Cinzel, etc.) hay que instalarlas en el servidor de Moodle.
+
+### Las 5 plantillas de Clave Empresarial
+
+Creadas en Moodle con el fondo de la plantilla oficial (también disponibles como **Modelo** en el
+diseñador):
+
+| Plantilla | Párrafo (fin común: «…bajo el enfoque de educación continua.») | Firmas |
+|---|---|---|
+| Certificado Presencial - Un día | …curso presencial: "CURSO" de 8 horas de duración, realizado en la ciudad de **{{ciudad}} el {{fecha}}**… | Representante e instructor |
+| Certificado Presencial - Rango de fechas | …realizado en la ciudad de **{{ciudad}} {{fechas}}** («del 11 al 15 de julio de 2026»)… | Representante e instructor |
+| Certificado Virtual - Un día | …curso virtual: …realizado **el {{fecha}}**… | Representante e instructor |
+| Certificado Virtual - Rango de fechas | …curso virtual: …realizado **{{fechas}}**… | Representante e instructor |
+| Certificado Curso corto - Representante legal | …curso {{modalidad\|minus}}: …realizado el {{fecha}}… (cursos de 1, 2… horas) | Solo representante legal |
+
+En todas: «A:» + nombre del estudiante sobre su línea, **«CI: cédula» centrado debajo y del mismo
+tamaño**, «{{ciudad}}, {{fecha_emision}}» y el QR de verificación. Representante legal a la
+izquierda, instructor a la derecha.
+
+> El certificado imprime el nombre tal como está guardado en Moodle. Para que salga con mayúscula
+> inicial («María José de los Ángeles»), al matricular deje marcada *Escribir los nombres con
+> mayúscula inicial…*, o use **Aa Corregir mayúsculas de los nombres** en la pestaña de generación.
 
 ## 1. Preparar la plantilla en Moodle (una vez por plantilla)
 
@@ -57,7 +79,7 @@ plantilla desde la app:
 | Texto actual del elemento | Texto con marcadores |
 |---|---|
 | `de 8 horas de duración, realizado en la ciudad de Cuenca el` | `de {{duracion}} de duración, realizado en la ciudad de {{ciudad}} el` |
-| `11 de julio de 2026, bajo el enfoque de capacitación continua.` | `{{fecha}}, bajo el enfoque de capacitación continua.` |
+| `11 de julio de 2026, bajo el enfoque de educación continua.` | `{{fecha}}, bajo el enfoque de educación continua.` |
 | `Cuenca, 13 de julio de 2026` | `{{ciudad}}, {{fecha_emision}}` |
 | `Raúl Flores Vega` | `{{profesor}}` |
 | `Por haber aprobado el curso presencial:` | `Por haber aprobado el curso {{modalidad\|minus}}:` |
@@ -86,10 +108,11 @@ Curso de {{duracion}}, modalidad {{modalidad|minus}}, dictado por {{profesor|may
 | `{{curso}}` | Texto (se propone el nombre del curso) | CAPACITACIÓN EN HABILIDADES BLANDAS… |
 | `{{ciudad}}` | Texto | Quito |
 | `{{fecha}}` | Día / mes / año + formato (fecha del curso) | 11 de julio de 2026 |
+| `{{fechas}}` | Desde – hasta (rango del curso) | del 11 al 15 de julio de 2026 · del 28 de julio al 2 de agosto de 2026 |
 | `{{fecha_emision}}` | Día / mes / año + formato | 13 de julio de 2026 |
 | `{{institucion}}` | Texto | Clave Empresarial |
 | `{{duracion}}` | Número + unidad (horas, días, semanas, meses) | 40 horas |
-| `{{modalidad}}` | Lista editable: Presencial, Remota, Híbrida | Remota |
+| `{{modalidad}}` | Lista editable: Presencial, Virtual, Híbrida | Virtual |
 | `{{profesor}}` / `{{cargo_profesor}}` | Texto (cargo: «Instructor») | Ing. María Pérez |
 | `{{representante}}` / `{{cargo_representante}}` | Texto (cargo: «Representante Legal») | Raúl Flores Vega |
 
@@ -128,7 +151,7 @@ Se agregan con `|` dentro del marcador:
 | Filtro | Efecto | Ejemplo |
 |---|---|---|
 | `mayus` | MAYÚSCULAS | `{{profesor\|mayus}}` → MARÍA PÉREZ |
-| `minus` | minúsculas | `{{modalidad\|minus}}` → remota |
+| `minus` | minúsculas | `{{modalidad\|minus}}` → virtual |
 | `titulo` | Cada Palabra Con Mayúscula | `{{ciudad\|titulo}}` |
 | `oracion` | Solo la primera letra en mayúscula | `{{institucion\|oracion}}` |
 

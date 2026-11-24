@@ -72,8 +72,12 @@ class UsersView(ctk.CTkFrame):
         self.reset_pw = ctk.CTkCheckBox(r, text="Restablecer también la contraseña de los usuarios que ya existían "
                                                 "(necesario si se descargará el certificado iniciando sesión como ellos)")
         self.reset_pw.grid(row=2, column=0, columnspan=3, sticky="w", pady=(8, 0))
+        self.fix_case = ctk.CTkCheckBox(r, text="Escribir los nombres con mayúscula inicial también en las cuentas que "
+                                                "ya existían (MARÍA PÉREZ → María Pérez)")
+        self.fix_case.select()
+        self.fix_case.grid(row=3, column=0, columnspan=3, sticky="w", pady=(6, 0))
         actions = ctk.CTkFrame(r, fg_color="transparent")
-        actions.grid(row=3, column=0, columnspan=3, sticky="ew", pady=(10, 0))
+        actions.grid(row=4, column=0, columnspan=3, sticky="ew", pady=(10, 0))
         actions.grid_columnconfigure(2, weight=1)
         self.run_btn = ctk.CTkButton(actions, text="Crear usuarios y matricular", height=38,
                                      command=self._run, state="disabled")
@@ -85,7 +89,7 @@ class UsersView(ctk.CTkFrame):
         self.progress.set(0)
         self.progress.grid(row=0, column=2, sticky="ew", padx=8)
         self.log = LogBox(r, height=70)
-        self.log.grid(row=4, column=0, columnspan=3, sticky="ew", pady=(10, 0))
+        self.log.grid(row=5, column=0, columnspan=3, sticky="ew", pady=(10, 0))
 
     # ─── Archivo ──────────────────────────────────────────────────────────────
     def _pick_file(self) -> None:
@@ -145,6 +149,7 @@ class UsersView(ctk.CTkFrame):
         s = self.app.settings
         opts = EnrolmentOptions(course_id=course["id"], role_id=s.student_role_id, password_mode=mode,
                                 fixed_password=fixed, reset_existing_passwords=bool(self.reset_pw.get()),
+                                fix_name_case=bool(self.fix_case.get()),
                                 email_domain=s.email_placeholder_domain)
         self.cancel.clear()
         self.log.clear()
