@@ -1,5 +1,21 @@
 # Cambios
 
+## v3.5.0 — 2026-11-26
+
+- **Corrección del QR**: los certificados que el administrador descargaba de estudiantes sin
+  certificado emitido en Moodle salían con el QR vacío (`verify_certificate.php?contextid&code`),
+  que no abría la verificación. Ahora el programa consulta quién lo tiene emitido: a esos los
+  descarga como administrador y a los demás los emite iniciando sesión como el estudiante. Los PDF
+  ya guardados de estudiantes sin emitir se rehacen aunque estén en la carpeta.
+- **6 plantillas**: el curso corto se separa en *Curso corto Presencial* y *Curso corto Virtual*
+  (solo firma del representante legal).
+- Sin raya bajo el nombre del estudiante; se mantiene «A:».
+- Párrafo del curso **justificado**.
+- Con dos firmas, el **QR va en la esquina inferior izquierda**, separado de la firma del
+  representante legal.
+- «CI: cédula» siempre con el **mismo tamaño que el nombre**, también cuando el nombre se reduce
+  para que quepan nombres largos.
+
 ## v3.4.0 — 2026-11-23
 
 Mejoras pedidas por el cliente:

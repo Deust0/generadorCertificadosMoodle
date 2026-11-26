@@ -104,7 +104,8 @@ class FakeMoodle:
             f, kind = e["fields"], e["kind"]
             x, y = (e["posx"] or 0) * MM, (e["posy"] or 0) * MM
             if kind == "qrcode":
-                page.draw_rect(pymupdf.Rect(x, y, x + 32 * MM, y + 32 * MM), color=(0, 0, 0), fill=(0.8, 0.8, 0.8))
+                side = float(f.get("width", 32) or 32) * MM
+                page.draw_rect(pymupdf.Rect(x, y, x + side, y + side), color=(0, 0, 0), fill=(0.8, 0.8, 0.8))
                 continue
             if kind == "image":
                 if e.get("image"):
@@ -142,12 +143,22 @@ class FakeMoodle:
                 else:
                     current = test
             lines.append(current)
+        justify = "text-align: justify" in content
         for i, line in enumerate(lines):
             lw = pymupdf.get_text_length(line, font, size)
             lx = x + {0: 0, 1: (box_w - lw) / 2, 2: box_w - lw}[align]
             # Línea base ≈ posy + 0,97 × tamaño (medido en el sitio real)
-            page.insert_text((lx, y + size * 0.97 + i * size * 1.25), line, fontname=font, fontsize=size,
-                             color=color)
+            base = y + size * 0.97 + i * size * 1.25
+            words = line.split()
+            if justify and i < len(lines) - 1 and len(words) > 1:
+                measure = pymupdf.Font(font).text_length   # mide bien las vocales con tilde
+                gap = (box_w - sum(measure(w, size) for w in words)) / (len(words) - 1)
+                wx = x
+                for word in words:
+                    page.insert_text((wx, base), word, fontname=font, fontsize=size, color=color)
+                    wx += measure(word, size) + gap
+                continue
+            page.insert_text((lx, base), line, fontname=font, fontsize=size, color=color)
 
 
 def sample_pdf_with_signature(png: bytes, box_mm=(174, 145, 50, 20)) -> bytes:

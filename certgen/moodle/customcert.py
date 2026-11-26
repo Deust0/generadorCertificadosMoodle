@@ -375,8 +375,28 @@ class CustomCertManager:
             raise MoodleError(f"No se pudo crear la actividad: {reason}")
 
     # ─── Descargas ────────────────────────────────────────────────────────────
+    def issued_user_ids(self, cmid: int) -> set[int]:
+        """
+        Usuarios a quienes ya se emitió el certificado (informe de la actividad, todas las páginas).
+        """
+        ids: set[int] = set()
+        for page in range(200):
+            resp = self.web.get(CERT_VIEW, params={"id": cmid, "perpage": 5000, "page": page})
+            if "/login/" in resp.url:
+                raise MoodleError("La sesión de administrador expiró.")
+            found = {int(x) for x in re.findall(r"downloadissue=(\d+)", resp.text)}
+            if not found - ids:
+                break
+            ids |= found
+        return ids
+
     def download_issue(self, cmid: int, user_id: int) -> bytes | None:
-        """Certificado ya emitido de un usuario. None si aún no se le ha emitido."""
+        """
+        Certificado de un usuario, tal como lo ve el administrador.
+
+        Ojo: Moodle entrega el PDF aunque el certificado no se haya emitido, y en ese caso el QR
+        y el código de verificación salen vacíos. Use `issued_user_ids` para saber si ya se emitió.
+        """
         resp = self.web.get(CERT_VIEW, params={"id": cmid, "downloadissue": user_id})
         return resp.content if is_pdf(resp) else None
 

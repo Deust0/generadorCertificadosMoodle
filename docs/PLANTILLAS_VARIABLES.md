@@ -15,7 +15,7 @@ En **① Plantilla**, pulse **🎨 Diseñar plantilla alineada (estilos, firmas 
 | Color del título | El del estilo o gris, azul marino, rojo, dorado, verde, negro. |
 | Fondo | El de la plantilla seleccionada, el del certificado del curso, una imagen (A4 horizontal, PNG/JPG) o ninguno. |
 | Textos | Encabezado, título, texto antes del nombre («A:»), párrafo (con `{{…}}` y `<b>negrita</b>`), lugar y fecha. |
-| Modelo | Uno de los 5 modelos acordados (ver abajo) o *Personalizado*. |
+| Modelo | Uno de los 6 modelos acordados (ver abajo) o *Personalizado*. |
 | Incluir | «CI: cédula» debajo del nombre, firma del representante legal (izquierda), firma del instructor (derecha), QR y código de verificación. |
 
 La plantilla queda así (A4 horizontal, márgenes de 30 mm):
@@ -41,7 +41,7 @@ aplicar y baja el texto para que siga apoyado en la raya.
 > Free Serif, Courier y sus variantes). Los estilos combinan esas fuentes con tamaños y colores.
 > Para fuentes decorativas (caligráficas, Cinzel, etc.) hay que instalarlas en el servidor de Moodle.
 
-### Las 5 plantillas de Clave Empresarial
+### Las 6 plantillas de Clave Empresarial
 
 Creadas en Moodle con el fondo de la plantilla oficial (también disponibles como **Modelo** en el
 diseñador):
@@ -52,10 +52,12 @@ diseñador):
 | Certificado Presencial - Rango de fechas | …realizado en la ciudad de **{{ciudad}} {{fechas}}** («del 11 al 15 de julio de 2026»)… | Representante e instructor |
 | Certificado Virtual - Un día | …curso virtual: …realizado **el {{fecha}}**… | Representante e instructor |
 | Certificado Virtual - Rango de fechas | …curso virtual: …realizado **{{fechas}}**… | Representante e instructor |
-| Certificado Curso corto - Representante legal | …curso {{modalidad\|minus}}: …realizado el {{fecha}}… (cursos de 1, 2… horas) | Solo representante legal |
+| Certificado Curso corto Presencial - Representante legal | Igual que *Presencial - Un día* (cursos de 1, 2… horas) | Solo representante legal |
+| Certificado Curso corto Virtual - Representante legal | Igual que *Virtual - Un día* (cursos de 1, 2… horas) | Solo representante legal |
 
-En todas: «A:» + nombre del estudiante sobre su línea, **«CI: cédula» centrado debajo y del mismo
-tamaño**, «{{ciudad}}, {{fecha_emision}}» y el QR de verificación. Representante legal a la
+En todas: «A:» + nombre del estudiante (sin raya), **«CI: cédula» centrado debajo y del mismo
+tamaño**, párrafo justificado, «{{ciudad}}, {{fecha_emision}}» y el QR de verificación (en la
+esquina inferior izquierda cuando hay dos firmas). Representante legal a la
 izquierda, instructor a la derecha.
 
 > El certificado imprime el nombre tal como está guardado en Moodle. Para que salga con mayúscula

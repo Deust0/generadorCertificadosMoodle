@@ -49,6 +49,7 @@ class GenerationOptions:
     expected_pages: int | None = None   # para revisar el diseño de cada PDF
     signers: list = field(default_factory=list)   # firmas electrónicas (.p12) a aplicar a cada PDF
     slots: dict = field(default_factory=dict)     # recuadros de firma del certificado (firma visible)
+    issued: set[int] | None = None                # usuarios con el certificado ya emitido (se consulta solo)
 
 
 @dataclass
@@ -79,6 +80,15 @@ def generate_certificates(base_url: str, manager: CustomCertManager | None, stud
                           cancel: Event | None = None) -> list[GenerationRow]:
     opts.output_dir.mkdir(parents=True, exist_ok=True)
     rows: list[GenerationRow] = []
+    if manager and opts.mode != MODE_STUDENT and opts.issued is None:
+        # Moodle deja que el administrador descargue un certificado no emitido, pero sin código:
+        # su QR no abriría la verificación. Por eso primero se consulta quién lo tiene emitido.
+        try:
+            opts.issued = manager.issued_user_ids(opts.cmid)
+            log(f"Certificados ya emitidos en Moodle: {len(opts.issued)}")
+        except MoodleError as e:
+            log(f"No se pudo consultar qué certificados están emitidos ({e}): se emitirán como cada estudiante.")
+            opts.issued = set()
 
     for i, student in enumerate(students, 1):
         if cancel and cancel.is_set():
@@ -87,7 +97,9 @@ def generate_certificates(base_url: str, manager: CustomCertManager | None, stud
         target = opts.output_dir / student.filename
         log(f"[{i}/{len(students)}] {student.fullname} ({student.username})")
 
-        if opts.skip_existing and target.exists():
+        # Un PDF existente de alguien sin certificado emitido tiene el QR vacío: se rehace.
+        if opts.skip_existing and target.exists() and (opts.issued is None or student.id in opts.issued
+                                                       or opts.mode == MODE_STUDENT):
             row = GenerationRow(student, "omitido", "Ya existía en la carpeta", str(target))
         else:
             row = _generate_one(base_url, manager, student, target, opts, log)
@@ -109,18 +121,21 @@ def generate_certificates(base_url: str, manager: CustomCertManager | None, stud
 def _generate_one(base_url, manager, student, target, opts, log) -> GenerationRow:
     errors = []
     if opts.mode in (MODE_AUTO, MODE_ADMIN) and manager:
-        try:
-            pdf = manager.download_issue(opts.cmid, student.id)
-            if pdf:
-                log(f"    ✔ Descargado como administrador ({len(pdf) / 1024:.0f} KB)")
-                return _save(GenerationRow(student, "descargado", "Administrador", str(target)), pdf, target,
-                             opts, log)
-            errors.append("aún no emitido")
-        except MoodleError as e:
-            errors.append(str(e))
+        # Solo se descarga como administrador lo ya emitido: si no, el QR saldría sin código.
+        if opts.issued is None or student.id in opts.issued:
+            try:
+                pdf = manager.download_issue(opts.cmid, student.id)
+                if pdf:
+                    log(f"    ✔ Descargado como administrador ({len(pdf) / 1024:.0f} KB)")
+                    return _save(GenerationRow(student, "descargado", "Administrador", str(target)), pdf, target,
+                                 opts, log)
+                errors.append("aún no emitido")
+            except MoodleError as e:
+                errors.append(str(e))
         if opts.mode == MODE_ADMIN:
             log("    ✖ El certificado aún no ha sido emitido para este usuario")
             return GenerationRow(student, "error", "No emitido todavía")
+        log("    · Aún no emitido: se emite iniciando sesión como el estudiante")
 
     password = opts.fixed_password if opts.password_mode == PASSWORD_FIXED else student.username
     web = MoodleWebSession(base_url, verify=opts.verify_ssl)
@@ -128,6 +143,8 @@ def _generate_one(base_url, manager, student, target, opts, log) -> GenerationRo
         web.login(student.username, password)
         pdf = download_own_certificate(web, opts.cmid)
         log(f"    ✔ Emitido y descargado como estudiante ({len(pdf) / 1024:.0f} KB)")
+        if opts.issued is not None:
+            opts.issued.add(student.id)
         return _save(GenerationRow(student, "descargado", "Estudiante", str(target)), pdf, target, opts, log)
     except MoodleError as e:
         log(f"    ✖ {e}")

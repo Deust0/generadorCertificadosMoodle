@@ -32,10 +32,25 @@ def test_plan_dentro_de_margenes_y_alineado():
 
 
 def test_modelos_del_cliente():
-    assert len(designer.PRESETS) == 5
-    short = {s.name: s for s in designer.plan_layout(
-        designer.preset_options("Curso corto · solo representante legal"))}
-    assert "firma_profesor" not in short and short["nombre_representante"].x == designer.CENTER_X
+    assert len(designer.PRESETS) == 6
+    for modality in ("presencial", "virtual"):
+        options = designer.preset_options(f"Curso corto {modality} · solo representante legal")
+        assert options.paragraph == designer.PARAGRAPHS[f"{modality}_dia"]
+        short = {s.name: s for s in designer.plan_layout(options)}
+        assert "firma_profesor" not in short and short["nombre_representante"].x == designer.CENTER_X
+        assert (short["qr_verificacion"].x, short["qr_verificacion"].y) == designer.QR_BESIDE[:2]
+    full = {s.name: s for s in designer.plan_layout(designer.preset_options("Virtual · un día"))}
+    # Sin raya bajo el nombre; se mantiene «A:»
+    assert "linea_nombre" not in full and full["destinatario"].values["text"] == "A:"
+    # Con dos firmas, el QR va a la esquina inferior izquierda, separado de la firma del representante
+    qr = full["qr_verificacion"]
+    assert (qr.x, qr.y) == designer.QR_CORNER[:2]
+    left_rule = full["linea_representante"].x - designer.text_width_mm(
+        full["linea_representante"].values["text"], "times", 12) / 2
+    assert left_rule - (qr.x + qr.values["width"]) >= 15
+    assert qr.y + qr.values["height"] <= designer.PAGE_H - 15
+    # Párrafo justificado
+    assert 'text-align: justify' in full["parrafo"].values["text"]
     for key, text in designer.PARAGRAPHS.items():
         assert text.endswith("bajo el enfoque de educación continua.")
         assert ("{{fechas}}" in text) == key.endswith("rango")
@@ -64,6 +79,10 @@ def test_disenar_y_aplicar_con_nombre_largo(style, tmp_path):
                                        "firma_representante": (str(firma), True)})
     assert report.ok, report.problems
     assert any("nombre_estudiante" in a for a in report.adjustments)   # el nombre larguísimo se achicó
+    # «CI: cédula» se achicó con el nombre: misma letra y tamaño
+    by_name = {e["fields"]["name"]: e["fields"] for e in fake.elements.values()}
+    sizes = {by_name[n]["fontsize"] for n in ("nombre_estudiante", "ci_etiqueta", "cedula")}
+    assert len({float(x) for x in sizes}) == 1
     issues, _ = layout.analyze(report.pdf, 1)
     assert not [i for i in issues if i.kind != "margen"]
     # Las dos firmas quedaron cargadas

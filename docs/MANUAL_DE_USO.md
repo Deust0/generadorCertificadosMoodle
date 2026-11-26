@@ -57,11 +57,12 @@ existían* (marcada por defecto) se corrigen también las cuentas antiguas escri
      | Certificado Presencial - Rango de fechas | Presencial, varios días |
      | Certificado Virtual - Un día | Virtual, una sola fecha |
      | Certificado Virtual - Rango de fechas | Virtual, varios días |
-     | Certificado Curso corto - Representante legal | Cursos de pocas horas, solo la firma del representante |
+     | Certificado Curso corto Presencial - Representante legal | Curso presencial de pocas horas, solo la firma del representante |
+     | Certificado Curso corto Virtual - Representante legal | Curso virtual de pocas horas, solo la firma del representante |
 
      **👁 Ver plantilla original** muestra el diseño sin datos.
      **🎨 Diseñar plantilla alineada** crea (o rediseña) una plantilla con todo alineado, en el
-     estilo que elija, con firmas y QR (menú **Modelo** con las 5 plantillas anteriores).
+     estilo que elija, con firmas y QR (menú **Modelo** con las 6 plantillas anteriores).
    - **② Datos del certificado:** aparecen los campos que usa esa plantilla (ciudad, fecha,
      institución, duración, profesor, modalidad, representante u otros). El nombre del curso se
      propone solo. En las plantillas de rango, **Fechas del curso** pide *Desde* y *Hasta* y muestra

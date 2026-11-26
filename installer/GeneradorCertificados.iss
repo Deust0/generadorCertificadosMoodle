@@ -4,7 +4,7 @@
 
 #define MyAppName "Generador de Certificados Moodle"
 #ifndef MyAppVersion
-  #define MyAppVersion "3.4.0"
+  #define MyAppVersion "3.5.0"
 #endif
 #define MyAppPublisher "Clave Empresarial"
 #define MyAppExeName "GeneradorCertificados.exe"

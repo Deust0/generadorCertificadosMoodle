@@ -5,10 +5,11 @@ colocados con medidas exactas (mm) y alineados entre sí.
 Disposición (A4 horizontal, 297 × 210 mm), inspirada en el certificado de Clave Empresarial:
 
     encabezado  ·  TÍTULO
-    A: ________ Nombre del Estudiante ________
+    A:          Nombre del Estudiante
                  CI: 1712345675              (mismo tamaño que el nombre)
     párrafo con los datos del curso ({{curso}}, {{duracion}}, {{ciudad}}, {{fecha}}…)
     {{ciudad}}, {{fecha_emision}}
+    párrafo justificado; QR en la esquina inferior izquierda si hay dos firmas
     [QR]     firma representante legal     firma instructor
     código   {{representante}}             {{profesor}}
              {{cargo_representante}}       {{cargo_profesor}}
@@ -33,6 +34,10 @@ PT_MM = 25.4 / 72
 
 REF_LEFT, REF_CENTER, REF_RIGHT = 0, 1, 2
 
+# QR (x, y, lado) en mm: junto a una sola firma, o en la esquina inferior izquierda con dos
+QR_BESIDE = (MARGIN_X, 144, 32)
+QR_CORNER = (16, 160, 30)
+
 ENFOQUE = "bajo el enfoque de educación continua."
 _COURSE = '<b>"{{curso|mayus}}"</b> de {{duracion}} de duración'
 DEFAULT_PARAGRAPH = ('Por haber aprobado el curso {{modalidad|minus}}: ' + _COURSE +
@@ -46,7 +51,6 @@ PARAGRAPHS = {
                         ', realizado en la ciudad de {{ciudad}} {{fechas}}, ' + ENFOQUE,
     "virtual_dia": 'Por haber aprobado el curso virtual: ' + _COURSE + ', realizado el {{fecha}}, ' + ENFOQUE,
     "virtual_rango": 'Por haber aprobado el curso virtual: ' + _COURSE + ', realizado {{fechas}}, ' + ENFOQUE,
-    "corto": 'Por haber aprobado el curso {{modalidad|minus}}: ' + _COURSE + ', realizado el {{fecha}}, ' + ENFOQUE,
 }
 
 
@@ -138,8 +142,12 @@ PRESETS: dict[str, tuple[str, dict]] = {
     "Virtual · un día": ("Certificado Virtual - Un día", {"paragraph": PARAGRAPHS["virtual_dia"]}),
     "Virtual · rango de fechas": ("Certificado Virtual - Rango de fechas",
                                   {"paragraph": PARAGRAPHS["virtual_rango"]}),
-    "Curso corto · solo representante legal": ("Certificado Curso corto - Representante legal",
-                                                {"paragraph": PARAGRAPHS["corto"], "include_instructor": False}),
+    "Curso corto presencial · solo representante legal": (
+        "Certificado Curso corto Presencial - Representante legal",
+        {"paragraph": PARAGRAPHS["presencial_dia"], "include_instructor": False}),
+    "Curso corto virtual · solo representante legal": (
+        "Certificado Curso corto Virtual - Representante legal",
+        {"paragraph": PARAGRAPHS["virtual_dia"], "include_instructor": False}),
 }
 
 
@@ -221,17 +229,14 @@ def plan_layout(opts: DesignOptions) -> list[ElementSpec]:
     specs.append(_text("titulo", opts.title.strip() or "CERTIFICADO", style.title_font, style.title_size,
                        title_color, CENTER_X, 61, REF_CENTER, "C"))
 
-    # Renglón del nombre: «A:» + línea + nombre centrado sobre la línea
+    # Renglón del nombre: «A:» + nombre centrado en el espacio que queda (sin línea debajo)
     name_base = 80
-    rule_start = MARGIN_X
+    row_start = MARGIN_X
     if opts.recipient_label.strip():
         specs.append(_text("destinatario", opts.recipient_label.strip(), bold_body, 18, style.text_color,
                            MARGIN_X, name_base, REF_LEFT))
-        rule_start = MARGIN_X + 10
-    rule_end = PAGE_W - MARGIN_X
-    specs.append(_text("linea_nombre", rule(rule_end - rule_start), "times", 12, style.rule_color,
-                       rule_start, name_base + 2.5, REF_LEFT))
-    name_center = (rule_start + rule_end) / 2
+        row_start = MARGIN_X + 10
+    name_center = (row_start + PAGE_W - MARGIN_X) / 2
     specs.append(ElementSpec("nombre_estudiante", "studentname", {
         "name": "nombre_estudiante", "font": style.name_font, "fontsize": style.name_size,
         "colour": style.name_color, "width": 0, "refpoint": REF_CENTER, "alignment": "C"},
@@ -252,15 +257,17 @@ def plan_layout(opts: DesignOptions) -> list[ElementSpec]:
             "colour": style.name_color, "width": 0, "refpoint": REF_LEFT, "alignment": "L"},
             round(x0 + label_w), top_for_baseline(id_base, style.name_font, style.name_size)))
 
-    # Párrafo del curso (ancho fijo: se reparte en líneas sin salirse de los márgenes)
+    # Párrafo del curso (ancho fijo: se reparte en líneas sin salirse de los márgenes).
+    # Moodle solo ofrece alinear a la izquierda, al centro o a la derecha: el texto justificado se
+    # pide con HTML, que el PDF respeta.
     body_width = PAGE_W - 2 * MARGIN_X
     paragraph_base = 104
     if style.centered:
         specs.append(_text("parrafo", opts.paragraph.strip(), style.body_font, style.body_size, style.text_color,
                            CENTER_X, paragraph_base, REF_CENTER, "C", body_width))
     else:
-        specs.append(_text("parrafo", opts.paragraph.strip(), style.body_font, style.body_size, style.text_color,
-                           MARGIN_X, paragraph_base, REF_LEFT, "L", body_width))
+        specs.append(_text("parrafo", justified(opts.paragraph.strip()), style.body_font, style.body_size,
+                           style.text_color, MARGIN_X, paragraph_base, REF_LEFT, "L", body_width))
 
     # Ciudad y fecha de emisión (mismo formato en todas las plantillas)
     if opts.place_date.strip():
@@ -288,15 +295,25 @@ def plan_layout(opts: DesignOptions) -> list[ElementSpec]:
         specs.append(_text(f"cargo_{key}", cargo, style.cargo_font, 12, style.text_color, cx, 175.5,
                            REF_CENTER, "C"))
 
-    # QR de verificación (único por certificado) y su código
+    # QR de verificación (único por certificado) y su código. Con dos firmas se lleva a la esquina
+    # inferior izquierda para que no quede pegado a la firma del representante legal.
     if opts.include_qr:
-        specs.append(ElementSpec("qr_verificacion", "qrcode", {"name": "qr_verificacion", "width": 32,
-                                                               "height": 32}, MARGIN_X, 144))
+        qr_x, qr_y, qr_size = (QR_CORNER if len(signers) > 1 else QR_BESIDE)
+        specs.append(ElementSpec("qr_verificacion", "qrcode", {"name": "qr_verificacion", "width": qr_size,
+                                                               "height": qr_size}, qr_x, qr_y))
         if opts.include_code:
             specs.append(ElementSpec("codigo", "code", {
                 "name": "codigo", "font": "helvetica", "fontsize": 8, "colour": "#555555", "width": 0,
-                "refpoint": REF_CENTER, "alignment": "C"}, MARGIN_X + 16, top_for_baseline(181, "helvetica", 8)))
+                "refpoint": REF_CENTER, "alignment": "C"}, qr_x + qr_size / 2,
+                top_for_baseline(qr_y + qr_size + 5, "helvetica", 8)))
     return specs
+
+
+def justified(text: str) -> str:
+    """Párrafo justificado (si ya trae su propio bloque HTML, se deja como está)."""
+    if text.lstrip().lower().startswith(("<p", "<div")):
+        return text
+    return f'<p style="text-align: justify;">{text}</p>'
 
 
 def _bold(font: str) -> str:

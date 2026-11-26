@@ -18,7 +18,7 @@ from typing import Callable
 
 from ..moodle import CustomCertManager, ElementForm, MoodleError
 from . import layout
-from .designer import PT_MM, is_serif
+from .designer import PT_MM, is_serif, text_width_mm, top_for_baseline
 from .signature_image import SignatureError, prepare_signature
 from .variables import ScanResult, clean_value, image_key, plain_text, scan_texts, spec_for, substitute
 
@@ -152,6 +152,7 @@ def apply_certificate(manager: CustomCertManager, cmid: int, site_template_id: i
             adjustables.append(Adjustable(form, preview_name, form.fontsize, form.fontsize, student_name=True))
 
     # ─── Revisión del diseño y ajuste automático ──────────────────────────────
+    _match_id_to_name(manager, tid, forms, log)
     expected_pages = manager.count_pages(tid)
     report = SetupReport(pdf=b"", pages=expected_pages, warnings=warnings)
     for round_number in range(1, MAX_ROUNDS + 1):
@@ -206,6 +207,7 @@ def apply_certificate(manager: CustomCertManager, cmid: int, site_template_id: i
                 target.form.set("fontsize", target.size)
             manager.save_element_form(target.form)
         _keep_baselines(manager, tid, [a for a in adjustables if a.size != a.original or a.base_posy is not None])
+        _match_id_to_name(manager, tid, forms, log)
         report.adjustments = [
             f"Letra de «{a.form.element.name}» reducida de {a.original} a {a.size} pt"
             f"{' (para que quepan los nombres largos)' if a.student_name else ''}"
@@ -246,6 +248,47 @@ def _keep_baselines(manager: CustomCertManager, tid: int, adjusted: list[Adjusta
             manager.set_positions(tid, updates)
     except MoodleError:
         pass   # sin acceso a las posiciones: el texto queda un poco más arriba, pero no se descuadra
+
+
+ID_LABEL, ID_VALUE = "ci_etiqueta", "cedula"   # elementos «CI:» y cédula que pone el diseñador
+
+
+def _match_id_to_name(manager: CustomCertManager, tid: int, forms: list[ElementForm],
+                      log: Callable[[str], None]) -> None:
+    """
+    «CI: cédula» va con la misma letra y tamaño que el nombre del estudiante. Si el nombre se
+    achicó (nombres largos), se achica también la cédula, centrada bajo el nombre y sobre la
+    misma línea base.
+    """
+    name = next((f for f in forms if f.element.is_student_name), None)
+    by_name = {f.element.name.lower(): f for f in forms}
+    label, value = by_name.get(ID_LABEL), by_name.get(ID_VALUE)
+    if not name or not label or not value:
+        return
+    size, font = name.fontsize, name.get("font") or "times"
+    if all(f.fontsize == size and f.get("font") == font for f in (label, value)):
+        return
+    try:
+        positions: dict[int, dict] = {}
+        for page_id in manager.page_ids(tid):
+            positions.update(manager.element_positions(page_id))
+        name_pos, label_pos = positions.get(name.element.id), positions.get(label.element.id)
+        old_size, old_font = label.fontsize, label.get("font") or font
+        for f in (label, value):
+            f.set("fontsize", size)
+            f.set("font", font)
+            manager.save_element_form(f)
+        if not name_pos or not label_pos:
+            return
+        baseline = float(label_pos["posy"]) + old_size * PT_MM * (0.96 if is_serif(old_font) else 0.985)
+        top = top_for_baseline(baseline, font, size)
+        text = (label.get("text") or "CI:").strip() + " "
+        label_w = text_width_mm(text, font, size)
+        x0 = float(name_pos["posx"]) - (label_w + text_width_mm("0" * 10, font, size)) / 2
+        manager.set_positions(tid, {label.element.id: (x0, top), value.element.id: (x0 + label_w, top)})
+        log(f"  ↘ «CI: cédula» con el mismo tamaño que el nombre ({size} pt)")
+    except MoodleError:
+        pass
 
 
 def signature_slots(manager: CustomCertManager, cmid: int):
