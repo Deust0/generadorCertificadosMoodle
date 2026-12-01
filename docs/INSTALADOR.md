@@ -6,7 +6,7 @@ Windows: acceso en el menú Inicio, acceso directo opcional en el escritorio, de
 
 ## Para el cliente: instalar
 
-1. Ejecute `GeneradorCertificados-Setup-3.5.1.exe`.
+1. Ejecute `GeneradorCertificados-Setup-3.5.2.exe`.
 2. Si Windows muestra **«Windows protegió su PC»** (SmartScreen), pulse **Más información ›
    Ejecutar de todas formas**. Aparece porque el instalador no está firmado con un certificado de
    firma de código (ver más abajo).
@@ -50,7 +50,7 @@ Si ya tiene el `.exe` compilado: `build_installer.bat --skip-exe`.
 
 1. Cambie la versión en `certgen/__init__.py` y `version_info.txt`, y anote los cambios en
    `CHANGELOG.md`.
-2. Haga commit y cree la etiqueta: `git tag v3.5.1` y `git push origin v3.5.1`.
+2. Haga commit y cree la etiqueta: `git tag v3.5.2` y `git push origin v3.5.2`.
 3. GitHub Actions ejecuta las pruebas, compila el `.exe`, crea el instalador y los publica en
    **Releases** (ver `.github/workflows/build.yml`).
 

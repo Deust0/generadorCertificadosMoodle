@@ -1,5 +1,12 @@
 # Cambios
 
+## v3.5.2 — 2026-11-30
+
+- **Fecha de nacimiento automática**: Moodle exige el campo obligatorio «Fecha de nacimiento» y,
+  si está vacío, no deja entrar al estudiante al curso (perfil incompleto). Ahora el programa pone
+  `01/01/1996` a quien no la tenga: al crear usuarios, al matricular usuarios existentes y antes de
+  generar certificados iniciando sesión como el estudiante. Las fechas ya registradas no se cambian.
+
 ## v3.5.1 — 2026-11-30
 
 - **Ojito 👁** en los campos de contraseña (conexión, contraseña fija de estudiantes y firmas .p12)

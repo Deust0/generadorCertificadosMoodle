@@ -9,6 +9,7 @@ from typing import Callable
 from ..moodle import MoodleError, MoodleWS
 from .importer import Participant
 from .names import needs_fix, proper_name
+from .profile import birthdate_customfields, fill_missing_birthdates
 
 PASSWORD_CEDULA = "cedula"
 PASSWORD_FIXED = "fixed"
@@ -102,6 +103,7 @@ def enrol_participants(ws: MoodleWS, participants: list[Participant], opts: Enro
             "email": p.email or f"{p.cedula}@{opts.email_domain}",
             "idnumber": p.cedula,
             "auth": "manual",
+            "customfields": birthdate_customfields(),   # obligatoria para entrar al curso
         }
         try:
             created = ws.create_users([payload])
@@ -126,6 +128,8 @@ def enrol_participants(ws: MoodleWS, participants: list[Participant], opts: Enro
                     log(f"  ↻ Contraseña restablecida: {p.cedula}")
                 except MoodleError as e:
                     log(f"  ⚠ No se pudo restablecer la contraseña de {p.cedula}: {e}")
+
+    fill_missing_birthdates(ws, [existing[p.cedula] for p in valid if p.cedula in existing], log)
 
     # 3. Matricular (la matriculación manual es idempotente en Moodle)
     ids = [user_ids[p.cedula] for p in valid if p.cedula in user_ids]

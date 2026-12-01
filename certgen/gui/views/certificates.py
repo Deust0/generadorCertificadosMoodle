@@ -18,6 +18,7 @@ from ...services.certificate_setup import apply_certificate, scan_template, sign
 from ...services.designer import build_template
 from ...services.enrolment import fix_course_name_case, users_needing_fix
 from ...services.names import proper_name
+from ...services.profile import complete_profiles
 from ...services.certificates import (MODE_ADMIN, MODE_AUTO, MODE_STUDENT, GenerationOptions,
                                       Student, generate_certificates, students_from_enrolled)
 from ..designer_dialog import DesignerDialog
@@ -906,6 +907,8 @@ class CertificatesView(ctk.CTkFrame):
 
         def work():
             manager = self.app.ctx.manager() if mode != MODE_STUDENT else None
+            if mode != MODE_ADMIN:   # quien entra como estudiante necesita el perfil completo
+                complete_profiles(self.app.ctx.ws(), [x.username for x in selected], log)
             if any(x.slot for x in signers):
                 self._prepare_visible_signatures(opts, signers, log)
             return generate_certificates(s.base_url, manager, selected, opts, log, progress, on_row, self.cancel)
