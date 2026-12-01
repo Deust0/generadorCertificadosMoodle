@@ -1,5 +1,19 @@
 # Cambios
 
+## v3.6.0 — 2026-12-01
+
+- **Pantallas con escala 125 %, 150 % o 175 %** (letra grande en Windows): la ventana se ajusta
+  al espacio real de la pantalla (sin la barra de tareas) y se maximiza si hace falta; si una vista
+  no cabe, aparecen barras de desplazamiento (también con la rueda del ratón) en lugar de quedar
+  componentes fuera de la pantalla. Los textos largos se reparten según el ancho disponible y los
+  diálogos también se ajustan a la pantalla.
+- La tabla de estudiantes de *Generar certificados* conserva siempre su alto (antes podía quedar
+  reducida a una franja).
+- **Cortes de red**: si el servidor cierra la conexión («Se ha forzado la interrupción de una
+  conexión existente por el host remoto», error 10054) o tarda demasiado, las consultas se
+  reintentan solas. Si el problema persiste, el mensaje explica la causa probable (bloqueo
+  temporal de la IP por el firewall del hosting, antivirus/VPN o red) y qué hacer.
+
 ## v3.5.3 — 2026-11-30
 
 - Editor del programa: **Blackcore**. Aparece como *Editor* en *Configuración › Aplicaciones* y en

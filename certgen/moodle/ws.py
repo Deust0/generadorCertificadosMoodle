@@ -8,11 +8,12 @@ debe tener habilitadas el servicio externo.
 
 from __future__ import annotations
 
+import time
 from typing import Any, Iterable
 
 import requests
 
-from .errors import MoodleError
+from .errors import RETRY_DELAYS, MoodleError, network_message
 
 REQUIRED_FUNCTIONS = [
     "core_webservice_get_site_info",
@@ -61,15 +62,26 @@ class MoodleWS:
             raise MoodleError("No se ha configurado el token de Web Services.")
         data = [("wstoken", self.token), ("wsfunction", function),
                 ("moodlewsrestformat", "json")] + _flatten(params)
-        try:
-            resp = self.http.post(f"{self.base_url}/webservice/rest/server.php",
-                                  data=data, timeout=self.timeout)
-            resp.raise_for_status()
-            result = resp.json()
-        except requests.RequestException as e:
-            raise MoodleError(f"Error de red llamando a {function}: {e}") from e
-        except ValueError as e:
-            raise MoodleError(f"Respuesta no válida de Moodle en {function}.") from e
+        # Las consultas se reintentan ante cortes pasajeros; las que modifican datos no, para no
+        # repetir una operación que Moodle quizá sí alcanzó a hacer.
+        read_only = "_get_" in function or function.endswith(("_get_site_info", "list_issues"))
+        delays = RETRY_DELAYS if read_only else ()
+        for attempt in range(len(delays) + 1):
+            try:
+                resp = self.http.post(f"{self.base_url}/webservice/rest/server.php",
+                                      data=data, timeout=self.timeout)
+                resp.raise_for_status()
+                result = resp.json()
+                break
+            except (requests.ConnectionError, requests.Timeout) as e:
+                if attempt < len(delays):
+                    time.sleep(delays[attempt])
+                    continue
+                raise MoodleError(f"Error de red llamando a {function}: {network_message(e)}") from e
+            except ValueError as e:   # va antes: JSONDecodeError también es RequestException
+                raise MoodleError(f"Respuesta no válida de Moodle en {function}.") from e
+            except requests.RequestException as e:
+                raise MoodleError(f"Error de red llamando a {function}: {network_message(e)}") from e
         if isinstance(result, dict) and "exception" in result:
             raise MoodleError(result.get("message", "Error desconocido"),
                               errorcode=result.get("errorcode", ""), function=function)

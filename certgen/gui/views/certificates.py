@@ -23,7 +23,8 @@ from ...services.certificates import (MODE_ADMIN, MODE_AUTO, MODE_STUDENT, Gener
                                       Student, generate_certificates, students_from_enrolled)
 from ..designer_dialog import DesignerDialog
 from ..variables_form import TEMPLATE_HELP, VariablesForm
-from ..widgets import PAD, LogBox, PasswordRule, PdfPreview, Section, Table, add_reveal, open_folder
+from ..widgets import (PAD, LogBox, PasswordRule, PdfPreview, Section, Table, add_reveal, auto_wrap,
+                       fit_to_screen, open_folder)
 from .common import CourseSelector, header
 
 MODES = {
@@ -264,7 +265,7 @@ class CertificatesView(ctk.CTkFrame):
     def _show_variables_help(self) -> None:
         win = ctk.CTkToplevel(self)
         win.title("Variables en las plantillas")
-        win.geometry("760x620")
+        fit_to_screen(win, 760, 620)
         win.transient(self.winfo_toplevel())
         box = ctk.CTkTextbox(win, font=("Consolas", 13), wrap="word")
         box.pack(fill="both", expand=True, padx=PAD, pady=PAD)
@@ -589,8 +590,9 @@ class CertificatesView(ctk.CTkFrame):
         self.mode.set(next(iter(MODES)))
         self.mode.grid(row=0, column=1, sticky="w", padx=8)
         self.mode_help = ctk.CTkLabel(opts, text=MODE_HELP[MODE_AUTO], anchor="w", justify="left",
-                                      wraplength=900, text_color=("gray35", "gray70"))
+                                      text_color=("gray35", "gray70"))
         self.mode_help.grid(row=1, column=0, columnspan=3, sticky="ew", pady=(2, 6))
+        auto_wrap(self.mode_help)
         self.password = PasswordRule(opts)
         self.password.grid(row=2, column=0, columnspan=3, sticky="w")
         self.skip_existing = ctk.CTkCheckBox(opts, text="Omitir los que ya están descargados en la carpeta")
@@ -627,11 +629,11 @@ class CertificatesView(ctk.CTkFrame):
         if s.esign_enabled:
             self.esign_on.select()
         self.esign_on.grid(row=0, column=0, columnspan=4, sticky="w", padx=8, pady=(6, 2))
-        ctk.CTkLabel(box, text="El sello de la firma electrónica reemplaza en el certificado a la imagen de la firma "
+        auto_wrap(ctk.CTkLabel(box, text="El sello de la firma electrónica reemplaza en el certificado a la imagen de la firma "
                                "de ese firmante; quien no tenga .p12 conserva su imagen. La firma se hace en este "
                                "equipo: el archivo y la contraseña no se envían a Moodle ni se guardan.",
-                     text_color=("gray35", "gray70"), anchor="w", justify="left", wraplength=740,
-                     font=("Segoe UI", 11)).grid(row=1, column=0, columnspan=4, sticky="ew", padx=8)
+                     text_color=("gray35", "gray70"), anchor="w", justify="left",
+                     font=("Segoe UI", 11))).grid(row=1, column=0, columnspan=4, sticky="ew", padx=8)
         self.esign_rows = []
         for i, (path, slot) in enumerate(((s.esign_file_1, s.esign_slot_1), (s.esign_file_2, s.esign_slot_2)),
                                          start=1):

@@ -10,7 +10,7 @@ import customtkinter as ctk
 from ..moodle import Template
 from ..services.designer import (BACKGROUND_COURSE, BACKGROUND_FILE, BACKGROUND_NONE, DEFAULT_PARAGRAPH, PRESETS,
                                  STYLES, TITLE_COLORS, DesignOptions, check_options)
-from .widgets import PAD
+from .widgets import PAD, fit_to_screen
 
 PARAGRAPH_HELP = ("Use {{curso}}, {{duracion}}, {{ciudad}}, {{fecha}}, {{modalidad|minus}}… y <b>texto</b> "
                   "para negrita. El párrafo se reparte solo en líneas dentro de los márgenes.")
@@ -25,7 +25,7 @@ class DesignerDialog(ctk.CTkToplevel):
     def __init__(self, master, *, selected: Template | None, course_tid_getter, on_accept):
         super().__init__(master)
         self.title("Diseñar plantilla de certificado")
-        self.geometry("720x760")
+        fit_to_screen(self, 720, 760, min_width=560, min_height=420)
         self.transient(master.winfo_toplevel())
         self.selected = selected
         self.course_tid_getter = course_tid_getter

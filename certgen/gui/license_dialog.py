@@ -5,7 +5,7 @@ from __future__ import annotations
 import customtkinter as ctk
 
 from .. import licensing
-from .widgets import PAD
+from .widgets import PAD, fit_to_screen
 
 
 class LicenseDialog(ctk.CTkToplevel):
@@ -17,8 +17,7 @@ class LicenseDialog(ctk.CTkToplevel):
     def __init__(self, master, status: licensing.LicenseStatus, on_close, required: bool = True):
         super().__init__(master)
         self.title("Activación del programa")
-        self.geometry("640x470")
-        self.resizable(False, False)
+        fit_to_screen(self, 640, 470)
         self.on_close = on_close
         self.status = status
         self.required = required

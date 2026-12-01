@@ -69,11 +69,11 @@ class UsersView(ctk.CTkFrame):
         self.course.grid(row=0, column=0, columnspan=3, sticky="ew")
         self.password = PasswordRule(r, label="Contraseña para cuentas nuevas:")
         self.password.grid(row=1, column=0, columnspan=3, sticky="w", pady=(8, 0))
-        self.reset_pw = ctk.CTkCheckBox(r, text="Restablecer también la contraseña de los usuarios que ya existían "
+        self.reset_pw = ctk.CTkCheckBox(r, text="Restablecer también la contraseña de los usuarios que ya existían\n"
                                                 "(necesario si se descargará el certificado iniciando sesión como ellos)")
         self.reset_pw.grid(row=2, column=0, columnspan=3, sticky="w", pady=(8, 0))
-        self.fix_case = ctk.CTkCheckBox(r, text="Escribir los nombres con mayúscula inicial también en las cuentas que "
-                                                "ya existían (MARÍA PÉREZ → María Pérez)")
+        self.fix_case = ctk.CTkCheckBox(r, text="Escribir los nombres con mayúscula inicial también en las cuentas\n"
+                                                "que ya existían (MARÍA PÉREZ → María Pérez)")
         self.fix_case.select()
         self.fix_case.grid(row=3, column=0, columnspan=3, sticky="w", pady=(6, 0))
         actions = ctk.CTkFrame(r, fg_color="transparent")

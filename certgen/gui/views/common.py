@@ -4,14 +4,14 @@ from typing import Callable
 
 import customtkinter as ctk
 
-from ..widgets import SUBTITLE_FONT, TITLE_FONT
+from ..widgets import SUBTITLE_FONT, TITLE_FONT, auto_wrap
 
 
 def header(master, title: str, subtitle: str) -> ctk.CTkFrame:
     frame = ctk.CTkFrame(master, fg_color="transparent")
     ctk.CTkLabel(frame, text=title, font=TITLE_FONT, anchor="w").pack(fill="x")
-    ctk.CTkLabel(frame, text=subtitle, font=SUBTITLE_FONT, anchor="w", justify="left",
-                 text_color=("gray35", "gray70")).pack(fill="x")
+    auto_wrap(ctk.CTkLabel(frame, text=subtitle, font=SUBTITLE_FONT, anchor="w", justify="left",
+                           text_color=("gray35", "gray70"))).pack(fill="x")
     return frame
 
 

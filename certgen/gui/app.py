@@ -16,7 +16,7 @@ from .. import __version__, licensing
 from ..config import Settings
 from ..context import AppContext
 from ..moodle import MoodleError
-from .widgets import apply_table_style
+from .widgets import FitScroll, apply_table_style, fit_to_screen
 
 
 class App(ctk.CTk):
@@ -32,16 +32,18 @@ class App(ctk.CTk):
         self.license: licensing.LicenseStatus | None = None
 
         self.title(f"Generador de Certificados Moodle  ·  v{__version__}")
-        self.geometry("1280x800")
-        self.minsize(1100, 700)
+        # Cabe en la pantalla también con escala de Windows 125 %/150 % (si no, se maximiza)
+        fit_to_screen(self, 1280, 800, min_width=900, min_height=560, maximize_if_small=True)
         self._set_icon()
         apply_table_style(ctk.get_appearance_mode())
 
         self.grid_columnconfigure(1, weight=1)
         self.grid_rowconfigure(0, weight=1)
         self._build_sidebar()
-        self.content = ctk.CTkFrame(self, fg_color="transparent")
-        self.content.grid(row=0, column=1, sticky="nsew", padx=16, pady=16)
+        # Si la vista no cabe (pantalla pequeña o letra grande), aparecen barras de desplazamiento
+        self.scroller = FitScroll(self)
+        self.scroller.grid(row=0, column=1, sticky="nsew", padx=(16, 4), pady=(16, 4))
+        self.content = self.scroller.inner
         self.content.grid_columnconfigure(0, weight=1)
         self.content.grid_rowconfigure(0, weight=1)
 

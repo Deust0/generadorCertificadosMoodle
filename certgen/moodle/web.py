@@ -10,12 +10,13 @@ from __future__ import annotations
 
 import html
 import re
+import time
 from urllib.parse import urljoin
 
 import requests
 from bs4 import BeautifulSoup
 
-from .errors import MoodleError
+from .errors import RETRY_DELAYS, MoodleError, network_message
 
 USER_AGENT = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/130.0 Safari/537.36 GeneradorCertificados")
@@ -40,17 +41,22 @@ class MoodleWebSession:
 
     def get(self, path: str, **kwargs) -> requests.Response:
         kwargs.setdefault("timeout", self.timeout)
-        try:
-            return self.http.get(self.url(path), **kwargs)
-        except requests.RequestException as e:
-            raise MoodleError(f"Error de red: {e}") from e
+        for attempt in range(len(RETRY_DELAYS) + 1):   # GET no modifica nada: se puede reintentar
+            try:
+                return self.http.get(self.url(path), **kwargs)
+            except (requests.ConnectionError, requests.Timeout) as e:
+                if attempt == len(RETRY_DELAYS):
+                    raise MoodleError(f"Error de red: {network_message(e)}") from e
+                time.sleep(RETRY_DELAYS[attempt])
+            except requests.RequestException as e:
+                raise MoodleError(f"Error de red: {network_message(e)}") from e
 
     def post(self, path: str, data=None, **kwargs) -> requests.Response:
         kwargs.setdefault("timeout", self.timeout)
         try:
             return self.http.post(self.url(path), data=data, **kwargs)
         except requests.RequestException as e:
-            raise MoodleError(f"Error de red: {e}") from e
+            raise MoodleError(f"Error de red: {network_message(e)}") from e
 
     # ─── Autenticación ────────────────────────────────────────────────────────
     def login(self, username: str, password: str) -> None:

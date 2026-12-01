@@ -7,7 +7,7 @@ from tkinter import filedialog, messagebox
 import customtkinter as ctk
 
 from ...moodle.ws import OPTIONAL_FUNCTIONS, REQUIRED_FUNCTIONS
-from ..widgets import PAD, LogBox, Section, add_reveal
+from ..widgets import PAD, LogBox, Section, add_reveal, fit_to_screen
 from .common import header
 
 TOKEN_HELP = f"""Cómo obtener el token de Web Services (lo hace una sola vez el administrador de Moodle):
@@ -100,7 +100,7 @@ class ConnectionView(ctk.CTkFrame):
     def _show_help(self) -> None:
         win = ctk.CTkToplevel(self)
         win.title("Configurar Web Services en Moodle")
-        win.geometry("760x560")
+        fit_to_screen(win, 760, 560)
         win.transient(self.winfo_toplevel())
         box = ctk.CTkTextbox(win, font=("Segoe UI", 13), wrap="word")
         box.pack(fill="both", expand=True, padx=PAD, pady=PAD)
