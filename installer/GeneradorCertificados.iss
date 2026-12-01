@@ -4,9 +4,9 @@
 
 #define MyAppName "Generador de Certificados Moodle"
 #ifndef MyAppVersion
-  #define MyAppVersion "3.5.2"
+  #define MyAppVersion "3.5.3"
 #endif
-#define MyAppPublisher "Clave Empresarial"
+#define MyAppPublisher "Blackcore"
 #define MyAppExeName "GeneradorCertificados.exe"
 
 [Setup]
@@ -37,6 +37,9 @@ MinVersion=10.0
 CloseApplications=yes
 VersionInfoVersion={#MyAppVersion}
 VersionInfoProductName={#MyAppName}
+VersionInfoCompany={#MyAppPublisher}
+VersionInfoCopyright=Copyright (C) 2026 {#MyAppPublisher}
+VersionInfoDescription=Instalador de {#MyAppName}
 
 [Languages]
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"

@@ -1,5 +1,11 @@
 # Cambios
 
+## v3.5.3 — 2026-11-30
+
+- Editor del programa: **Blackcore**. Aparece como *Editor* en *Configuración › Aplicaciones* y en
+  el Panel de control al desinstalar, y como *Compañía* y *Copyright* en las propiedades del `.exe`
+  y del instalador.
+
 ## v3.5.2 — 2026-11-30
 
 - **Fecha de nacimiento automática**: Moodle exige el campo obligatorio «Fecha de nacimiento» y,
