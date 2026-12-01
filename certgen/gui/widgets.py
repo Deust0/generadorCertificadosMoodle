@@ -25,6 +25,20 @@ SUBTITLE_FONT = ("Segoe UI", 13)
 SECTION_FONT = ("Segoe UI", 14, "bold")
 
 
+def add_reveal(entry: ctk.CTkEntry, mask: str = "•") -> ctk.CTkButton:
+    """Ojito dentro de un campo de contraseña para mostrar u ocultar lo escrito."""
+    def toggle() -> None:
+        hidden = entry.cget("show") == mask
+        entry.configure(show="" if hidden else mask)
+        button.configure(text="🙈" if hidden else "👁")
+
+    button = ctk.CTkButton(entry, text="👁", width=26, height=22, fg_color="transparent",
+                           hover_color=("gray80", "gray30"), text_color=("gray20", "gray85"),
+                           font=("Segoe UI Emoji", 12), command=toggle)
+    button.place(relx=1.0, x=-3, rely=0.5, anchor="e")
+    return button
+
+
 class Section(ctk.CTkFrame):
     """Tarjeta con título para agrupar controles."""
 
@@ -207,6 +221,7 @@ class PasswordRule(ctk.CTkFrame):
                            command=self._toggle).grid(row=0, column=2, padx=4)
         self.entry = ctk.CTkEntry(self, width=160, show="•", state="disabled")
         self.entry.grid(row=0, column=3, padx=4)
+        add_reveal(self.entry)
 
     def _toggle(self) -> None:
         self.entry.configure(state="normal" if self.mode.get() == "fixed" else "disabled")

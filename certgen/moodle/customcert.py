@@ -410,6 +410,32 @@ def download_own_certificate(web: MoodleWebSession, cmid: int) -> bytes:
     if not is_pdf(resp):
         resp = web.get(CERT_VIEW, params={"id": cmid, "downloadown": 1})
     if not is_pdf(resp):
+        if "/user/edit.php" in resp.url:
+            raise MoodleError(incomplete_profile_message(resp.text))
         reason = extract_notification(resp.text) or "Moodle no devolvió el PDF"
         raise MoodleError(f"Certificado no disponible: {reason}")
     return resp.content
+
+
+def incomplete_profile_message(html: str) -> str:
+    """
+    Moodle manda a «Editar perfil» a quien tiene campos obligatorios vacíos y no le deja ver el
+    curso hasta completarlos. Devuelve el aviso con los campos vacíos que se puedan identificar.
+    """
+    soup = BeautifulSoup(html, "html.parser")
+    missing = []
+    for item in soup.select("div.fitem"):
+        mark = item.select_one('[title="Requerido"], [title="Required"], .req')
+        field = item.select_one("input[type=text], input[type=email], textarea, select")
+        if not mark or field is None:
+            continue
+        empty = (not (field.get("value") or "").strip() if field.name == "input"
+                 else not field.get_text(strip=True) if field.name == "textarea"
+                 else not (field.select_one("option[selected]") or {}).get("value", ""))
+        label = item.select_one("label")
+        if empty and label and label.get_text(strip=True):
+            missing.append(" ".join(label.get_text(" ", strip=True).split()))
+    detail = f" Campos vacíos: {', '.join(dict.fromkeys(missing))}." if missing else ""
+    return ("Perfil incompleto en Moodle: el estudiante tiene campos obligatorios sin llenar y Moodle no "
+            "le deja ver el curso hasta completarlos." + detail + " Complételos en Administración del "
+            "sitio › Usuarios › (estudiante) › Editar perfil y vuelva a generar.")

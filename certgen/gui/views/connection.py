@@ -7,7 +7,7 @@ from tkinter import filedialog, messagebox
 import customtkinter as ctk
 
 from ...moodle.ws import OPTIONAL_FUNCTIONS, REQUIRED_FUNCTIONS
-from ..widgets import PAD, LogBox, Section
+from ..widgets import PAD, LogBox, Section, add_reveal
 from .common import header
 
 TOKEN_HELP = f"""Cómo obtener el token de Web Services (lo hace una sola vez el administrador de Moodle):
@@ -87,6 +87,8 @@ class ConnectionView(ctk.CTkFrame):
         entry = ctk.CTkEntry(master, width=width, show="•" if secret else "")
         entry.insert(0, value or "")
         entry.grid(row=row, column=1, sticky="ew" if stretch else "w", pady=4)
+        if secret:
+            add_reveal(entry)
         return entry
 
     def _browse(self) -> None:

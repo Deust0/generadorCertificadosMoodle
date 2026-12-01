@@ -22,7 +22,7 @@ from ...services.certificates import (MODE_ADMIN, MODE_AUTO, MODE_STUDENT, Gener
                                       Student, generate_certificates, students_from_enrolled)
 from ..designer_dialog import DesignerDialog
 from ..variables_form import TEMPLATE_HELP, VariablesForm
-from ..widgets import PAD, LogBox, PasswordRule, PdfPreview, Section, Table, open_folder
+from ..widgets import PAD, LogBox, PasswordRule, PdfPreview, Section, Table, add_reveal, open_folder
 from .common import CourseSelector, header
 
 MODES = {
@@ -642,6 +642,7 @@ class CertificatesView(ctk.CTkFrame):
             file_entry.grid(row=r, column=1, sticky="ew", pady=(3, 0))
             pw = ctk.CTkEntry(box, placeholder_text="Contraseña", show="•", width=150)
             pw.grid(row=r, column=3, padx=(6, 6), pady=(3, 0))
+            add_reveal(pw)
             where = ctk.CTkOptionMenu(box, values=list(ESIGN_SLOTS), width=210)
             where.set(next((k for k, v in ESIGN_SLOTS.items() if v == slot), "Sin sello visible"))
             where.grid(row=r, column=4, padx=(0, 8), pady=(3, 0))

@@ -1,5 +1,13 @@
 # Cambios
 
+## v3.5.1 — 2026-11-30
+
+- **Ojito 👁** en los campos de contraseña (conexión, contraseña fija de estudiantes y firmas .p12)
+  para ver lo escrito.
+- Aviso claro cuando un estudiante tiene el **perfil incompleto** en Moodle (Moodle lo envía a
+  «Editar perfil» y no le deja ver el curso): indica los campos obligatorios vacíos y cómo
+  completarlos, en vez del mensaje «La foto del perfil solo es agregada…».
+
 ## v3.5.0 — 2026-11-26
 
 - **Corrección del QR**: los certificados que el administrador descargaba de estudiantes sin
