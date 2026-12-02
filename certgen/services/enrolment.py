@@ -22,7 +22,7 @@ class EnrolmentOptions:
     password_mode: str = PASSWORD_CEDULA
     fixed_password: str = ""
     reset_existing_passwords: bool = False
-    fix_name_case: bool = True        # «MARÍA PÉREZ» → «María Pérez» en las cuentas que ya existían
+    fix_name_case: bool = True        # «MARIA PEREZ» → «María Pérez» en las cuentas que ya existían
     email_domain: str = "sincorreo.invalid"
 
 
@@ -41,13 +41,14 @@ def _password_for(p: Participant, opts: EnrolmentOptions) -> str:
 
 
 def _fix_case(ws: MoodleWS, user: dict, log: Callable[[str], None]) -> bool:
-    """Escribe con mayúscula inicial el nombre y apellido de una cuenta (no cambia las letras)."""
+    """Escribe con mayúscula inicial y con tildes el nombre y apellido de una cuenta."""
     first, last = user.get("firstname", ""), user.get("lastname", "")
-    if not (needs_fix(first) or needs_fix(last)):
+    if not (needs_fix(first) or needs_fix(last, surname=True)):
         return False
     try:
-        ws.update_users([{"id": user["id"], "firstname": proper_name(first), "lastname": proper_name(last)}])
-        log(f"  Aa {first} {last} → {proper_name(first)} {proper_name(last)}")
+        ws.update_users([{"id": user["id"], "firstname": proper_name(first),
+                          "lastname": proper_name(last, surname=True)}])
+        log(f"  Aa {first} {last} → {proper_name(first)} {proper_name(last, surname=True)}")
         return True
     except MoodleError as e:
         log(f"  ⚠ No se pudo corregir el nombre de {user.get('username', user['id'])}: {e}")
@@ -67,7 +68,7 @@ def fix_course_name_case(ws: MoodleWS, course_id: int, log: Callable[[str], None
 
 
 def users_needing_fix(users: list[dict]) -> list[dict]:
-    return [u for u in users if needs_fix(u.get("firstname", "")) or needs_fix(u.get("lastname", ""))]
+    return [u for u in users if needs_fix(u.get("firstname", "")) or needs_fix(u.get("lastname", ""), surname=True)]
 
 
 def enrol_participants(ws: MoodleWS, participants: list[Participant], opts: EnrolmentOptions,

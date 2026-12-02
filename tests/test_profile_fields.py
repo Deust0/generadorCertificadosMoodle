@@ -19,6 +19,6 @@ def test_solo_completa_vacias():
         {"id": 2, "username": "b", "customfields": [{"shortname": "fechanacimiento", "value": " "}]},
         {"id": 3, "username": "c"},
     ])
-    assert complete_profiles(ws, ["a", "b", "c"], lambda m: None) == 2
+    complete_profiles(ws, ["a", "b", "c"], lambda m: None)
     assert [u["id"] for u in ws.updates] == [2, 3]
     assert ws.updates[0]["customfields"] == [{"type": "fechanacimiento", "value": DEFAULT_BIRTHDATE}]

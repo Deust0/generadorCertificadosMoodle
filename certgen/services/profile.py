@@ -12,6 +12,7 @@ from __future__ import annotations
 from typing import Callable
 
 from ..moodle import MoodleError, MoodleWS
+from .names import add_accents
 
 BIRTHDATE_FIELD = "fechanacimiento"
 DEFAULT_BIRTHDATE = "01/01/1996"
@@ -43,10 +44,42 @@ def fill_missing_birthdates(ws: MoodleWS, users: list[dict], log: Callable[[str]
     return done
 
 
-def complete_profiles(ws: MoodleWS, usernames: list[str], log: Callable[[str], None]) -> int:
+def fix_accents(ws: MoodleWS, users: list[dict], log: Callable[[str], None]) -> dict[str, str]:
+    """
+    Pone en Moodle las tildes que faltan en nombres y apellidos («GARCIA» → «GARCÍA»), sin cambiar
+    mayúsculas. Moodle imprime el nombre tal como está guardado. Devuelve {usuario: nombre nuevo}.
+    """
+    changes, renamed = [], {}
+    for u in users:
+        first, last = u.get("firstname", ""), u.get("lastname", "")
+        new_first, new_last = add_accents(first), add_accents(last, surname=True)
+        if (new_first, new_last) != (first, last):
+            changes.append(({"id": u["id"], "firstname": new_first, "lastname": new_last},
+                            u.get("username", ""), f"{first} {last}", f"{new_first} {new_last}"))
+    for i in range(0, len(changes), 50):
+        chunk = changes[i:i + 50]
+        try:
+            ws.update_users([c[0] for c in chunk])
+        except MoodleError as e:
+            log(f"  ⚠ No se pudieron poner las tildes en los nombres: {e}")
+            continue
+        for _, username, before, after in chunk:
+            renamed[username] = after
+            log(f"  ´ {before} → {after}")
+    if renamed:
+        log(f"Tildes puestas en {len(renamed)} nombre(s) para que el certificado salga bien escrito.")
+    return renamed
+
+
+def complete_profiles(ws: MoodleWS, usernames: list[str], log: Callable[[str], None],
+                      birthdates: bool = True) -> dict[str, str]:
+    """Antes de generar: tildes en los nombres y (si se entra como estudiante) fecha de nacimiento."""
     try:
         users = list(ws.get_users_by_username(usernames).values())
     except MoodleError as e:
         log(f"  ⚠ No se pudo revisar el perfil de los estudiantes: {e}")
-        return 0
-    return fill_missing_birthdates(ws, users, log)
+        return {}
+    renamed = fix_accents(ws, users, log)
+    if birthdates:
+        fill_missing_birthdates(ws, users, log)
+    return renamed

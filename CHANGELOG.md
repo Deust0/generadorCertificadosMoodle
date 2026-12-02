@@ -1,5 +1,15 @@
 # Cambios
 
+## v3.6.1 — 2026-12-01
+
+- **Tildes en los nombres del certificado**: Moodle imprime el nombre tal como está guardado y
+  muchas listas llegan sin tildes («Angelica Jimenez», «Garcia», «Ordonez»). Antes de generar, la
+  aplicación pone en Moodle las tildes y la «ñ» que faltan en nombres y apellidos comunes
+  («Angélica Jiménez», «García», «Ordóñez»), sin cambiar mayúsculas ni tocar los nombres que ya
+  tienen tilde o que no conoce. El nombre del archivo PDF también sale con tildes.
+- La carga de usuarios y el botón «Corregir mayúsculas y tildes de los nombres» también ponen las
+  tildes.
+
 ## v3.6.0 — 2026-12-01
 
 - **Pantallas con escala 125 %, 150 % o 175 %** (letra grande en Windows): la ventana se ajusta

@@ -568,7 +568,7 @@ class CertificatesView(ctk.CTkFrame):
                       command=lambda: self._check_all(False)).pack(side="left", padx=6)
         self.count_label = ctk.CTkLabel(bar, text="")
         self.count_label.pack(side="left", padx=10)
-        ctk.CTkButton(bar, text="Aa  Corregir mayúsculas de los nombres", width=10, fg_color="transparent",
+        ctk.CTkButton(bar, text="Aa  Corregir mayúsculas y tildes de los nombres", width=10, fg_color="transparent",
                       border_width=1, text_color=("gray10", "gray90"), command=self._fix_name_case
                       ).pack(side="left", padx=6)
         self.search = ctk.CTkEntry(bar, placeholder_text="Buscar por nombre o cédula…", width=260)
@@ -734,8 +734,13 @@ class CertificatesView(ctk.CTkFrame):
                 log(f"⚠ El certificado no tiene el elemento «{signer.slot}»: la firma de {signer.label()} "
                     "será invisible (solo en el panel de firmas del lector PDF).")
 
+    def _rename_row(self, student) -> None:
+        iid = str(student.id)
+        if self.table.tree.exists(iid):
+            self.table.tree.set(iid, "nombre", student.fullname)
+
     def _fix_name_case(self) -> None:
-        """Moodle imprime el nombre tal como está guardado: aquí se pasa «MARÍA PÉREZ» a «María Pérez»."""
+        """Moodle imprime el nombre tal como está guardado: aquí se pasa «MARIA PEREZ» a «María Pérez»."""
         if not self.course or not self.app.require_license():
             return
         course, ws = self.course, self.app.ctx.ws()
@@ -747,14 +752,14 @@ class CertificatesView(ctk.CTkFrame):
 
         def found(users):
             if not users:
-                messagebox.showinfo("Nombres", "Todos los nombres de los estudiantes ya tienen mayúscula inicial.")
+                messagebox.showinfo("Nombres", "Todos los nombres de los estudiantes ya tienen mayúscula inicial y tildes.")
                 return
             sample = "\n".join(f"   {u['firstname']} {u['lastname']}  →  {proper_name(u['firstname'])} "
-                                f"{proper_name(u['lastname'])}" for u in users[:6])
+                                f"{proper_name(u['lastname'], surname=True)}" for u in users[:6])
             more = f"\n   … y {len(users) - 6} más" if len(users) > 6 else ""
             if not messagebox.askyesno("Corregir nombres",
                                        f"Se corregirán {len(users)} nombres en Moodle:\n\n{sample}{more}\n\n"
-                                       "Solo cambian mayúsculas y minúsculas, no las letras. ¿Continuar?"):
+                                       "Se ponen la mayúscula inicial y las tildes que faltan. ¿Continuar?"):
                 return
             log = lambda m: self.app.ui(self.gen_log.write, m)
             ids = {u["id"] for u in users}
@@ -909,8 +914,14 @@ class CertificatesView(ctk.CTkFrame):
 
         def work():
             manager = self.app.ctx.manager() if mode != MODE_STUDENT else None
-            if mode != MODE_ADMIN:   # quien entra como estudiante necesita el perfil completo
-                complete_profiles(self.app.ctx.ws(), [x.username for x in selected], log)
+            # Tildes en los nombres (Moodle imprime el nombre tal como está guardado) y, si se entra
+            # como estudiante, perfil completo
+            renamed = complete_profiles(self.app.ctx.ws(), [x.username for x in selected], log,
+                                        birthdates=mode != MODE_ADMIN)
+            for student in selected:
+                if student.username in renamed:
+                    student.fullname = renamed[student.username]
+                    self.app.ui(self._rename_row, student)
             if any(x.slot for x in signers):
                 self._prepare_visible_signatures(opts, signers, log)
             return generate_certificates(s.base_url, manager, selected, opts, log, progress, on_row, self.cancel)

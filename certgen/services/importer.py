@@ -162,7 +162,7 @@ def read_participants(path: str | Path, name_order: str = ORDER_NOMBRES_APELLIDO
                         email=get(row, "email").lower(), password=get(row, "password"))
         if not p.nombres and not p.apellidos and get(row, "nombre_completo"):
             p.nombres, p.apellidos = split_fullname(get(row, "nombre_completo"), name_order)
-        p.nombres, p.apellidos = proper_name(p.nombres), proper_name(p.apellidos)
+        p.nombres, p.apellidos = proper_name(p.nombres), proper_name(p.apellidos, surname=True)
 
         if not p.cedula:
             p.errors.append("Falta la cédula")
