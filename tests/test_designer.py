@@ -32,7 +32,7 @@ def test_plan_dentro_de_margenes_y_alineado():
 
 
 def test_modelos_del_cliente():
-    assert len(designer.PRESETS) == 6
+    assert len(designer.PRESETS) == 7
     for modality in ("presencial", "virtual"):
         options = designer.preset_options(f"Curso corto {modality} · solo representante legal")
         assert options.paragraph == designer.PARAGRAPHS[f"{modality}_dia"]
@@ -96,3 +96,12 @@ def test_faltan_datos():
     designer.build_template(fake, designer.DesignOptions(), lambda m: None, name="P")
     with pytest.raises(MoodleError, match="Faltan datos"):
         apply_certificate(fake, 1, 50, {"ciudad": "Quito"}, lambda m: None)
+
+
+def test_sin_codigo_bajo_el_qr_y_plantilla_virtual_por_rango():
+    specs = designer.plan_layout(designer.preset_options("Curso virtual por rango de fechas · solo representante legal"))
+    kinds = {s.kind for s in specs}
+    names = {s.name for s in specs}
+    assert "qrcode" in kinds and "code" not in kinds
+    assert "firma_representante" in names and "firma_profesor" not in names
+    assert "{{fechas}}" in next(s for s in specs if s.name == "parrafo").values["text"]

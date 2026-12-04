@@ -1,5 +1,13 @@
 # Cambios
 
+## v3.6.2 — 2026-12-03
+
+- **Sin código bajo el QR**: los diseños nuevos ya no ponen los dígitos de verificación debajo del
+  QR (el QR basta para verificar). Se quitaron también de las plantillas del sitio y de los
+  certificados de los cursos que los tenían.
+- **Nueva plantilla «Curso virtual por rango de fechas»**, con la firma del representante legal
+  solamente («Certificado Curso virtual por rango de fechas», ya creada en Moodle).
+
 ## v3.6.1 — 2026-12-01
 
 - **Tildes en los nombres del certificado**: Moodle imprime el nombre tal como está guardado y

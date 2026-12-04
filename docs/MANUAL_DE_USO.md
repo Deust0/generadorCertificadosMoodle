@@ -62,7 +62,7 @@ existían* (marcada por defecto) se corrigen también las cuentas antiguas escri
 
      **👁 Ver plantilla original** muestra el diseño sin datos.
      **🎨 Diseñar plantilla alineada** crea (o rediseña) una plantilla con todo alineado, en el
-     estilo que elija, con firmas y QR (menú **Modelo** con las 6 plantillas anteriores).
+     estilo que elija, con firmas y QR (menú **Modelo** con las 7 plantillas anteriores).
    - **② Datos del certificado:** aparecen los campos que usa esa plantilla (ciudad, fecha,
      institución, duración, profesor, modalidad, representante u otros). El nombre del curso se
      propone solo. En las plantillas de rango, **Fechas del curso** pide *Desde* y *Hasta* y muestra

@@ -128,7 +128,7 @@ class DesignOptions:
     include_instructor: bool = True
     include_representative: bool = True
     include_qr: bool = True
-    include_code: bool = True
+    include_code: bool = False        # dígitos bajo el QR: no se usan (el QR ya verifica)
     background: str = BACKGROUND_COURSE
     background_png: bytes | None = None
     background_name: str = ""
@@ -148,6 +148,9 @@ PRESETS: dict[str, tuple[str, dict]] = {
     "Curso corto virtual · solo representante legal": (
         "Certificado Curso corto Virtual - Representante legal",
         {"paragraph": PARAGRAPHS["virtual_dia"], "include_instructor": False}),
+    "Curso virtual por rango de fechas · solo representante legal": (
+        "Certificado Curso virtual por rango de fechas",
+        {"paragraph": PARAGRAPHS["virtual_rango"], "include_instructor": False}),
 }
 
 

@@ -41,7 +41,7 @@ aplicar y baja el texto para que siga apoyado en la raya.
 > Free Serif, Courier y sus variantes). Los estilos combinan esas fuentes con tamaños y colores.
 > Para fuentes decorativas (caligráficas, Cinzel, etc.) hay que instalarlas en el servidor de Moodle.
 
-### Las 6 plantillas de Clave Empresarial
+### Las 7 plantillas de Clave Empresarial
 
 Creadas en Moodle con el fondo de la plantilla oficial (también disponibles como **Modelo** en el
 diseñador):
@@ -54,9 +54,10 @@ diseñador):
 | Certificado Virtual - Rango de fechas | …curso virtual: …realizado **{{fechas}}**… | Representante e instructor |
 | Certificado Curso corto Presencial - Representante legal | Igual que *Presencial - Un día* (cursos de 1, 2… horas) | Solo representante legal |
 | Certificado Curso corto Virtual - Representante legal | Igual que *Virtual - Un día* (cursos de 1, 2… horas) | Solo representante legal |
+| Certificado Curso virtual por rango de fechas | Igual que *Virtual - Rango de fechas* | Solo representante legal |
 
 En todas: «A:» + nombre del estudiante (sin raya), **«CI: cédula» centrado debajo y del mismo
-tamaño**, párrafo justificado, «{{ciudad}}, {{fecha_emision}}» y el QR de verificación (en la
+tamaño**, párrafo justificado, «{{ciudad}}, {{fecha_emision}}» y el QR de verificación, sin código debajo (en la
 esquina inferior izquierda cuando hay dos firmas). Representante legal a la
 izquierda, instructor a la derecha.
 
